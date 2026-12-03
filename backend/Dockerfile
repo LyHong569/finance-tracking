@@ -4,8 +4,8 @@ WORKDIR /app
 
 # Dependencies stage
 FROM base AS deps
-COPY package.json bun.lock* yarn.lock* ./
-RUN bun install --frozen-lockfile || bun install
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
 # Development stage (used for local containerized dev with hot-reload)
 FROM base AS dev

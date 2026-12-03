@@ -1,11 +1,11 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import "dotenv/config";
 
-import * as schema from "@/db/schema";
+import { env } from "@/config/env";
+import * as schema from "@/db/schemas";
 
 const pool = new Pool({
-	connectionString: process.env.DATABASE_URL,
+	connectionString: env.DATABASE_URL,
 	max: 10,
 	idleTimeoutMillis: 30000,
 });

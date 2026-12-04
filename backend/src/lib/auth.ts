@@ -7,5 +7,13 @@ import { db } from "@/db";
 export const auth = betterAuth({
 	database: drizzleAdapter(db, { provider: "pg" }),
 	emailAndPassword: { enabled: true },
+	user: {
+		additionalFields: {
+			firstName: { type: "string", required: false },
+			lastName: { type: "string", required: false },
+			// "YYYY-MM-DD"; stored in a date column
+			dateOfBirth: { type: "string", required: false },
+		},
+	},
 	plugins: [openAPI()],
 });

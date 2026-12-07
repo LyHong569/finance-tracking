@@ -30,6 +30,12 @@ export const ERRORS = {
 		message: "Base currency can't change once transactions exist",
 	},
 
+	EXCHANGE_RATE_NOT_FOUND: { status: 404, message: "Exchange rate not found" },
+	EXCHANGE_RATE_REQUIRED: {
+		status: 400,
+		message: "No exchange rate found; send exchangeRate or add a rate first",
+	},
+
 	BUDGET_NOT_FOUND: { status: 404, message: "Budget not found" },
 	INVALID_DATE_RANGE: { status: 400, message: "Invalid date range" },
 } as const satisfies Record<

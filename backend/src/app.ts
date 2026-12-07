@@ -9,6 +9,7 @@ import { authRoutes } from "@/modules/auth/auth.route";
 import { budgetRoutes } from "@/modules/budgets/budgets.route";
 import { categoryRoutes } from "@/modules/categories/categories.route";
 import { currencyRoutes } from "@/modules/currencies/currencies.route";
+import { exchangeRateRoutes } from "@/modules/exchange-rates/exchange-rates.route";
 import { transactionRoutes } from "@/modules/transactions/transactions.route";
 import { userSettingsRoutes } from "@/modules/user-settings/user-settings.route";
 import { walletRoutes } from "@/modules/wallets/wallets.route";
@@ -34,4 +35,5 @@ export const app = new Hono<IAppEnv>()
 	.route("/api/categories", categoryRoutes)
 	.route("/api/wallets", walletRoutes)
 	.route("/api/currencies", currencyRoutes)
+	.route("/api/exchange-rates", exchangeRateRoutes)
 	.route("/api/user-settings", userSettingsRoutes);

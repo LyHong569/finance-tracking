@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { categories, user, wallets } from "@/db/schemas";
+import { todayIn } from "@/core/date";
+import { categories, exchangeRates, user, wallets } from "@/db/schemas";
 import { auth } from "@/lib/auth";
 import { transactionService } from "@/modules/transactions/transactions.service";
 
@@ -24,13 +25,21 @@ export const seedDemo = async () => {
 		])
 		.returning()) as [typeof wallets.$inferSelect, typeof wallets.$inferSelect];
 
+	await db.insert(exchangeRates).values({
+		userId: demo.id,
+		baseCode: "USD",
+		quoteCode: "KHR",
+		rate: "4100",
+		effectiveDate: todayIn("UTC"),
+	});
+
 	const categoryRows = await db
 		.select({ id: categories.id, name: categories.name })
 		.from(categories)
 		.where(eq(categories.userId, demo.id));
 	const category = Object.fromEntries(categoryRows.map((c) => [c.name, c.id]));
 
-	const usd = { currency: "USD", exchangeRate: "1" } as const;
+	const usd = { currency: "USD" } as const;
 	const samples: Parameters<typeof transactionService.create>[1][] = [
 		{
 			...usd,
@@ -70,7 +79,6 @@ export const seedDemo = async () => {
 			categoryId: category["Food & Dining"],
 			amount: "24000",
 			currency: "KHR",
-			exchangeRate: "0.00024390",
 			note: "Lunch",
 		},
 	];

@@ -15,7 +15,7 @@ const transactionBase = z.strictObject({
 	amount: decimal,
 	currency: z.enum(CURRENCY_CODES),
 	destinationAmount: decimal.optional(),
-	exchangeRate: decimal,
+	exchangeRate: decimal.optional(),
 	note: z.string().trim().max(500).optional(),
 });
 

@@ -1,6 +1,7 @@
 import { AppError } from "@/core/http/errors";
 import { toPaginated } from "@/core/schemas/query";
 import { categoryRepository } from "@/modules/categories/categories.repository";
+import { exchangeRateService } from "@/modules/exchange-rates/exchange-rates.service";
 import { walletRepository } from "@/modules/wallets/wallets.repository";
 
 import { transactionRepository as repo } from "./transactions.repository";
@@ -60,7 +61,11 @@ export const transactionService = {
 			await assertCategoryMatches(userId, input.categoryId, input.type);
 		}
 
-		return repo.create({ ...input, userId, no: generateNo() });
+		const exchangeRate =
+			input.exchangeRate ??
+			(await exchangeRateService.rateToBaseCurrency(userId, input.currency));
+
+		return repo.create({ ...input, exchangeRate, userId, no: generateNo() });
 	},
 
 	async update(userId: string, id: string, input: UpdateTransactionInput) {

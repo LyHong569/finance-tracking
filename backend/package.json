@@ -6,21 +6,24 @@
     "db:generate:migration": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "open-auth-docs": "open-cli http://localhost:3000/api/auth/reference"
+    "open-auth-docs": "open-cli http://localhost:3000/api/auth/reference",
+    "test": "bun test",
+    "db:seed": "bun run src/db/seed/index.ts"
   },
   "dependencies": {
-    "@better-auth/drizzle-adapter": "^1.7.29",
-    "better-auth": "^1.7.29",
-    "dotenv": "^18.0.10",
-    "drizzle-orm": "^0.45.4",
-    "hono": "^4.13.16",
-    "pg": "^8.23.1",
-    "zod": "^4.6.7"
+    "@better-auth/drizzle-adapter": "1.7.29",
+    "better-auth": "1.7.29",
+    "dotenv": "18.0.10",
+    "drizzle-orm": "0.45.4",
+    "drizzle-seed": "0.3.1",
+    "hono": "4.13.16",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "@types/pg": "^8.23.1",
-    "drizzle-kit": "^0.31.11",
-    "open-cli": "^9.0.0"
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
+    "open-cli": "9.0.0"
   }
 }

@@ -1,0 +1,3 @@
+[test]
+# points DATABASE_URL at <db>_test before any app module loads
+preload = ["./src/test/setup.ts"]

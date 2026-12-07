@@ -12,7 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { CATEGORY_TYPES } from "@/config/constants";
-import { softDelete, timestamps } from "@/lib/schema-helper";
+import { softDelete, timestamps } from "@/db/columns";
 
 import { user } from "./auth";
 

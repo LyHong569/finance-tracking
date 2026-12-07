@@ -1,5 +1,6 @@
 import { createMiddleware } from "hono/factory";
 
+import { AppError } from "@/core/http/errors";
 import { auth } from "@/lib/auth";
 
 export const authMiddleware = createMiddleware<IAuthUserSession>(
@@ -7,7 +8,7 @@ export const authMiddleware = createMiddleware<IAuthUserSession>(
 		const session = await auth.api.getSession({ headers: c.req.raw.headers });
 
 		if (!session) {
-			return c.json({ error: "Unauthorized" }, 401);
+			throw new AppError("UNAUTHORIZED");
 		}
 
 		c.set("user", session.user);

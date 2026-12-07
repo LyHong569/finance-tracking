@@ -10,13 +10,13 @@ import {
 	uuid,
 } from "drizzle-orm/pg-core";
 
-import { BUDGET_PERIOD } from "@/config/constants";
-import { softDelete, timestamps } from "@/lib/schema-helper";
+import { BUDGET_PERIODS } from "@/config/constants";
+import { softDelete, timestamps } from "@/db/columns";
 
 import { user } from "./auth";
 import { categories } from "./categories";
 
-export const budgetPeriodEnum = pgEnum("budget_period", BUDGET_PERIOD);
+export const budgetPeriodEnum = pgEnum("budget_period", BUDGET_PERIODS);
 
 export const budgets = pgTable(
 	"budgets",
@@ -25,14 +25,11 @@ export const budgets = pgTable(
 		userId: text("user_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
-		// null = overall budget across all categories
 		categoryId: uuid("category_id").references(() => categories.id, {
 			onDelete: "restrict",
 		}),
 		name: text("name").notNull(),
-		// in the user's base currency
 		amount: numeric("amount", { precision: 14, scale: 2 }).notNull(),
-		// one row repeats every period; not one row per month
 		period: budgetPeriodEnum("period").notNull(),
 		startDate: date("start_date").notNull(),
 		endDate: date("end_date"),

@@ -15,7 +15,7 @@ import {
 import { user } from "./auth";
 
 export const currencies = pgTable("currencies", {
-	code: char("code", { length: 3 }).primaryKey(), // ISO 4217, e.g. "USD"
+	code: char("code", { length: 3 }).primaryKey(),
 	name: text("name").notNull(),
 	symbol: text("symbol").notNull(),
 	decimals: smallint("decimals").notNull(),

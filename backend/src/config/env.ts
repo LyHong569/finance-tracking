@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-// Bun loads .env automatically; fail at boot if anything is missing.
 export const env = z
 	.object({
 		BASE_URL: z.url(),

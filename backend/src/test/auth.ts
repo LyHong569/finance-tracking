@@ -4,7 +4,6 @@ type JsonInit = Omit<RequestInit, "body"> & { body?: unknown };
 
 let seq = 0;
 
-// signs up a fresh user through the real auth route and returns a request helper carrying its session cookie
 export const signIn = async () => {
 	const res = await app.request("/api/auth/sign-up/email", {
 		method: "POST",

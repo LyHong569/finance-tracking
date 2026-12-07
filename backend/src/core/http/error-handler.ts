@@ -3,7 +3,11 @@ import { HTTPException } from "hono/http-exception";
 
 import { AppError, ERRORS } from "./errors";
 
-// shapes the response only; requestLogger logs the error
+const isUniqueViolation = (err: Error) =>
+	[err, err.cause].some(
+		(e) => (e as { code?: string } | undefined)?.code === "23505",
+	);
+
 export const errorHandler: ErrorHandler<IAppEnv> = (err, c) => {
 	const requestId = c.var.requestId;
 
@@ -12,7 +16,11 @@ export const errorHandler: ErrorHandler<IAppEnv> = (err, c) => {
 		return c.json({ error: { code, message, details, requestId } }, err.status);
 	}
 
-	// hono's own errors, e.g. malformed JSON body
+	if (isUniqueViolation(err)) {
+		const { message } = ERRORS.CONFLICT;
+		return c.json({ error: { code: "CONFLICT", message, requestId } }, 409);
+	}
+
 	if (err instanceof HTTPException) {
 		return c.json(
 			{ error: { code: "HTTP_ERROR", message: err.message, requestId } },

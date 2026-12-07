@@ -25,13 +25,11 @@ export const categories = pgTable(
 		userId: text("user_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
-		// child must have the same type as its parent; enforced in the service layer
 		parentId: uuid("parent_id").references((): AnyPgColumn => categories.id, {
 			onDelete: "restrict",
 		}),
 		name: text("name").notNull(),
 		type: categoryTypeEnum("type").notNull(),
-		// app-defined keys (e.g. "food", "red"); frontend maps them to Tabler icons / theme colors
 		icon: text("icon"),
 		color: text("color"),
 		isArchived: boolean("is_archived").notNull().default(false),

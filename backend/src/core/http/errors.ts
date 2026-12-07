@@ -2,22 +2,36 @@ import { HTTPException } from "hono/http-exception";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 
 export const ERRORS = {
-	// common
 	VALIDATION_FAILED: { status: 400, message: "Validation failed" },
 	INTERNAL: { status: 500, message: "Internal Server Error" },
+	CONFLICT: { status: 409, message: "Already exists" },
 
-	// auth
 	UNAUTHORIZED: { status: 401, message: "Unauthorized" },
 
-	// transactions
 	TRANSACTION_NOT_FOUND: { status: 404, message: "Transaction not found" },
 	TRANSACTION_FIELD_NOT_ALLOWED: {
 		status: 400,
 		message: "Field not allowed for this transaction type",
 	},
-	WALLET_NOT_FOUND: { status: 400, message: "Wallet not found" },
 	INVALID_CATEGORY: { status: 400, message: "Invalid category" },
 	INVALID_WALLET: { status: 400, message: "Invalid wallet" },
+
+	WALLET_NOT_FOUND: { status: 404, message: "Wallet not found" },
+
+	CATEGORY_NOT_FOUND: { status: 404, message: "Category not found" },
+	INVALID_PARENT_CATEGORY: { status: 400, message: "Invalid parent category" },
+	CATEGORY_HAS_CHILDREN: {
+		status: 409,
+		message: "Delete or move its subcategories first",
+	},
+
+	BASE_CURRENCY_LOCKED: {
+		status: 409,
+		message: "Base currency can't change once transactions exist",
+	},
+
+	BUDGET_NOT_FOUND: { status: 404, message: "Budget not found" },
+	INVALID_DATE_RANGE: { status: 400, message: "Invalid date range" },
 } as const satisfies Record<
 	string,
 	{ status: ContentfulStatusCode; message: string }

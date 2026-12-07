@@ -1,5 +1,7 @@
 import { AppError } from "@/core/http/errors";
 import { toPaginated } from "@/core/schemas/query";
+import { categoryRepository } from "@/modules/categories/categories.repository";
+import { walletRepository } from "@/modules/wallets/wallets.repository";
 
 import { transactionRepository as repo } from "./transactions.repository";
 import type {
@@ -12,8 +14,8 @@ const generateNo = () =>
 	`TRX-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`.toUpperCase();
 
 const assertWalletsOwned = async (userId: string, ids: string[]) => {
-	if ((await repo.countOwnedWallets(userId, ids)) !== ids.length) {
-		throw new AppError("WALLET_NOT_FOUND");
+	if ((await walletRepository.countOwned(userId, ids)) !== ids.length) {
+		throw new AppError("INVALID_WALLET");
 	}
 };
 
@@ -22,14 +24,14 @@ const assertCategoryMatches = async (
 	categoryId: string,
 	type: string,
 ) => {
-	const category = await repo.findOwnedCategory(userId, categoryId);
+	const category = await categoryRepository.findOwned(userId, categoryId);
 	if (category?.type !== type) {
 		throw new AppError("INVALID_CATEGORY");
 	}
 };
 
 const assertWalletMatches = async (userId: string, walletId: string) => {
-	const wallet = await repo.findOwnedWallet(userId, walletId);
+	const wallet = await walletRepository.findOwned(userId, walletId);
 	if (!wallet?.id) throw new AppError("INVALID_WALLET");
 };
 

@@ -1,9 +1,10 @@
 import { db } from "@/db";
-import { categories, transactions, wallets } from "@/db/schemas";
+import { budgets, categories, transactions, wallets } from "@/db/schemas";
 
 type NewWallet = Partial<typeof wallets.$inferInsert>;
 type NewCategory = Partial<typeof categories.$inferInsert>;
 type NewTransaction = Partial<typeof transactions.$inferInsert>;
+type NewBudget = Partial<typeof budgets.$inferInsert>;
 
 let seq = 0;
 const unique = (prefix: string) => `${prefix} ${++seq}`;
@@ -22,11 +23,10 @@ export const createCategory = (userId: string, overrides: NewCategory = {}) =>
 		.returning()
 		.then((r) => r[0]!);
 
-// inserts directly, skipping the service, for tests that only need existing rows
 export const createTransaction = (
 	userId: string,
 	walletId: string,
-	categoryId: string,
+	categoryId: string | null,
 	overrides: NewTransaction = {},
 ) =>
 	db
@@ -41,6 +41,20 @@ export const createTransaction = (
 			currency: "USD",
 			exchangeRate: "1",
 			baseAmount: "10",
+			...overrides,
+		})
+		.returning()
+		.then((r) => r[0]!);
+
+export const createBudget = (userId: string, overrides: NewBudget = {}) =>
+	db
+		.insert(budgets)
+		.values({
+			userId,
+			name: unique("Budget"),
+			amount: "500",
+			period: "monthly",
+			startDate: "2026-01-01",
 			...overrides,
 		})
 		.returning()

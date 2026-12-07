@@ -7,7 +7,6 @@ import { seedCurrencies } from "@/db/seed/currencies";
 
 let ready: Promise<void> | undefined;
 
-// recreate the test database from the current schema; runs once per `bun test` process
 const recreate = async () => {
 	const url = new URL(process.env.DATABASE_URL ?? "");
 	const name = url.pathname.slice(1);
@@ -21,7 +20,6 @@ const recreate = async () => {
 	await admin.query(`CREATE DATABASE "${name}"`);
 	await admin.end();
 
-	// push, not migrate: a fresh database has nothing to rename, so it never prompts
 	const push = Bun.spawnSync(["bunx", "drizzle-kit", "push", "--force"], {
 		env: process.env,
 		stderr: "pipe",
@@ -34,7 +32,6 @@ const recreate = async () => {
 
 export const setupTestDb = () => (ready ??= recreate());
 
-// wipe every table, then re-seed reference data the schema's foreign keys need
 export const resetDb = async () => {
 	const { rows } = await db.execute<{ tablename: string }>(
 		sql`SELECT tablename FROM pg_tables WHERE schemaname = 'public'`,
@@ -45,7 +42,6 @@ export const resetDb = async () => {
 	await seedCurrencies();
 };
 
-// call at the top of a DB-backed test file: fresh schema once, empty tables before each test
 export const useTestDb = () => {
 	beforeAll(setupTestDb, 60_000);
 	beforeEach(resetDb);

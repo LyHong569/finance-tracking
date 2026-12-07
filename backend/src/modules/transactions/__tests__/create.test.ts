@@ -67,7 +67,7 @@ describe("POST /api/transactions", () => {
 		});
 
 		expect(res.status).toBe(400);
-		expect((await res.json()).error.code).toBe("WALLET_NOT_FOUND");
+		expect((await res.json()).error.code).toBe("INVALID_WALLET");
 	});
 
 	test("rejects a category whose type doesn't match", async () => {

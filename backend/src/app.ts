@@ -6,9 +6,13 @@ import { env } from "@/config/env";
 import { errorHandler } from "@/core/http/error-handler";
 import { requestLogger } from "@/core/http/request-logger";
 import { authRoutes } from "@/modules/auth/auth.route";
+import { budgetRoutes } from "@/modules/budgets/budgets.route";
+import { categoryRoutes } from "@/modules/categories/categories.route";
+import { currencyRoutes } from "@/modules/currencies/currencies.route";
 import { transactionRoutes } from "@/modules/transactions/transactions.route";
+import { userSettingsRoutes } from "@/modules/user-settings/user-settings.route";
+import { walletRoutes } from "@/modules/wallets/wallets.route";
 
-// kept apart from index.ts so tests can call app.request() without starting a server
 export const app = new Hono<IAppEnv>()
 	.use(requestId(), requestLogger)
 	.use(
@@ -25,4 +29,9 @@ export const app = new Hono<IAppEnv>()
 	.onError(errorHandler)
 	.get("/", (c) => c.text("Hello Hono!"))
 	.route("/api/auth", authRoutes)
-	.route("/api/transactions", transactionRoutes);
+	.route("/api/transactions", transactionRoutes)
+	.route("/api/budgets", budgetRoutes)
+	.route("/api/categories", categoryRoutes)
+	.route("/api/wallets", walletRoutes)
+	.route("/api/currencies", currencyRoutes)
+	.route("/api/user-settings", userSettingsRoutes);

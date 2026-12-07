@@ -10,7 +10,6 @@ declare global {
 		};
 	}
 
-	// root app env: user is only set on routes behind authMiddleware
 	interface IAppEnv {
 		Variables: RequestIdVariables &
 			Partial<IAuthUserSession["Variables"]>;

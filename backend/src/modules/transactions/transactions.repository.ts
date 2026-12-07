@@ -5,7 +5,6 @@ import {
 	eq,
 	gte,
 	ilike,
-	inArray,
 	isNull,
 	lte,
 	or,
@@ -14,7 +13,7 @@ import {
 
 import { toOffset } from "@/core/schemas/query";
 import { db } from "@/db";
-import { categories, transactions, wallets } from "@/db/schemas";
+import { transactions } from "@/db/schemas";
 
 import type {
 	ListTransactionsQuery,
@@ -109,41 +108,5 @@ export const transactionRepository = {
 			.set({ deletedAt: new Date() })
 			.where(owned(userId, id))
 			.returning({ id: transactions.id })
-			.then((r) => r[0]),
-
-	countOwnedWallets: (userId: string, ids: string[]) =>
-		db.$count(
-			wallets,
-			and(
-				eq(wallets.userId, userId),
-				inArray(wallets.id, ids),
-				isNull(wallets.deletedAt),
-			),
-		),
-
-	findOwnedCategory: (userId: string, id: string) =>
-		db
-			.select({ type: categories.type })
-			.from(categories)
-			.where(
-				and(
-					eq(categories.userId, userId),
-					eq(categories.id, id),
-					isNull(categories.deletedAt),
-				),
-			)
-			.then((r) => r[0]),
-
-	findOwnedWallet: (userId: string, id: string) =>
-		db
-			.select({ id: wallets.id })
-			.from(wallets)
-			.where(
-				and(
-					eq(wallets.userId, userId),
-					eq(wallets.id, id),
-					isNull(wallets.deletedAt),
-				),
-			)
 			.then((r) => r[0]),
 };

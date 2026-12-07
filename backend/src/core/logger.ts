@@ -1,6 +1,5 @@
 import { env } from "@/config/env";
 
-// shortcut: console-backed logger; swap internals for pino if you need transports or redaction
 type Level = "debug" | "info" | "warn" | "error";
 type Fields = Record<string, unknown>;
 
@@ -9,7 +8,6 @@ const minLevel: Level = { production: "info", development: "debug", test: "error
 	env.NODE_ENV
 ] as Level;
 
-// JSON.stringify turns Error into {}; keep name/message/stack and walk the cause chain
 const errorReplacer = (_key: string, value: unknown) =>
 	value instanceof Error
 		? { name: value.name, message: value.message, stack: value.stack, cause: value.cause }

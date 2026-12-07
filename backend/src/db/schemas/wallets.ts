@@ -28,12 +28,10 @@ export const wallets = pgTable(
 			.references(() => user.id, { onDelete: "cascade" }),
 		name: text("name").notNull(),
 		type: walletTypeEnum("type").notNull(),
-		// one currency per wallet: "Cash USD" and "Cash KHR" are separate wallets
 		currency: char("currency", { length: 3 })
 			.notNull()
 			.references(() => currencies.code),
 		provider: text("provider"),
-		// current balance = opening_balance + transactions; never stored, so it can't drift
 		openingBalance: numeric("opening_balance", { precision: 14, scale: 2 })
 			.notNull()
 			.default("0"),

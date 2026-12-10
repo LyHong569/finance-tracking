@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 
+import { created, ok, okPaginated } from "@/core/http/response";
 import { validate } from "@/core/http/validate";
 import { idParamSchema } from "@/core/schemas/query";
 import { authMiddleware } from "@/modules/auth/auth.middleware";
@@ -14,22 +15,21 @@ import { transactionService } from "./transactions.service";
 export const transactionRoutes = new Hono<IAuthUserSession>()
 	.use(authMiddleware)
 	.get("/", validate("query", listTransactionsQuerySchema), async (c) =>
-		c.json(
-			await transactionService.list(c.get("user").id, c.req.valid("query")),
+		okPaginated(
+			c,
+			await transactionService.list(c.var.user.id, c.req.valid("query")),
 		),
 	)
 	.get("/:id", validate("param", idParamSchema), async (c) =>
-		c.json(
-			await transactionService.getById(
-				c.get("user").id,
-				c.req.valid("param").id,
-			),
+		ok(
+			c,
+			await transactionService.getById(c.var.user.id, c.req.valid("param").id),
 		),
 	)
 	.post("/", validate("json", createTransactionSchema), async (c) =>
-		c.json(
-			await transactionService.create(c.get("user").id, c.req.valid("json")),
-			201,
+		created(
+			c,
+			await transactionService.create(c.var.user.id, c.req.valid("json")),
 		),
 	)
 	.patch(
@@ -37,15 +37,16 @@ export const transactionRoutes = new Hono<IAuthUserSession>()
 		validate("param", idParamSchema),
 		validate("json", updateTransactionSchema),
 		async (c) =>
-			c.json(
+			ok(
+				c,
 				await transactionService.update(
-					c.get("user").id,
+					c.var.user.id,
 					c.req.valid("param").id,
 					c.req.valid("json"),
 				),
 			),
 	)
 	.delete("/:id", validate("param", idParamSchema), async (c) => {
-		await transactionService.remove(c.get("user").id, c.req.valid("param").id);
+		await transactionService.remove(c.var.user.id, c.req.valid("param").id);
 		return c.body(null, 204);
 	});

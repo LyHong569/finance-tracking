@@ -12,7 +12,13 @@ const unique = (prefix: string) => `${prefix} ${++seq}`;
 export const createWallet = (userId: string, overrides: NewWallet = {}) =>
 	db
 		.insert(wallets)
-		.values({ userId, name: unique("Wallet"), type: "cash", currency: "USD", ...overrides })
+		.values({
+			userId,
+			name: unique("Wallet"),
+			type: "cash",
+			currency: "USD",
+			...overrides,
+		})
 		.returning()
 		.then((r) => r[0]!);
 

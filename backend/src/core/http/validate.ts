@@ -14,7 +14,11 @@ export const validate = <
 	validator(target, (value) => {
 		const result = schema.safeParse(value);
 		if (!result.success) {
-			throw new AppError("VALIDATION_FAILED", result.error.issues);
+			const details = result.error.issues.map((issue) => ({
+				field: issue.path.join(".") || target,
+				message: issue.message,
+			}));
+			throw new AppError("VALIDATION_FAILED", details);
 		}
 		return result.data as z.output<Schema>;
 	});

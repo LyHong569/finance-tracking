@@ -19,7 +19,7 @@ export const walletService = {
 	getById,
 
 	async list(userId: string, query: ListWalletsQuery) {
-		return { data: await repo.findMany(userId, query) };
+		return repo.findMany(userId, query);
 	},
 
 	async create(userId: string, input: CreateWalletInput) {

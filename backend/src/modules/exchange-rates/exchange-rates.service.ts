@@ -19,7 +19,10 @@ const getById = async (userId: string, id: string) => {
 	return rate;
 };
 
-const resolve = async (userId: string, { from, to, date }: ResolveExchangeRateQuery) => {
+const resolve = async (
+	userId: string,
+	{ from, to, date }: ResolveExchangeRateQuery,
+) => {
 	const day = date ?? todayIn((await userSettingsService.get(userId)).timezone);
 	const found = await repo.findLatest(userId, from, to, day);
 	if (!found) {
@@ -39,7 +42,11 @@ export const exchangeRateService = {
 		const date = todayIn(timezone);
 		const found = await repo.findLatest(userId, currency, baseCurrency, date);
 		if (!found) {
-			throw new AppError("EXCHANGE_RATE_REQUIRED", { from: currency, to: baseCurrency, date });
+			throw new AppError("EXCHANGE_RATE_REQUIRED", {
+				from: currency,
+				to: baseCurrency,
+				date,
+			});
 		}
 		return found.rate;
 	},

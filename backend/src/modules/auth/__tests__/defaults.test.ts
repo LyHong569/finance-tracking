@@ -1,4 +1,3 @@
-import { expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -6,6 +5,7 @@ import { categories, userSettings, wallets } from "@/db/schemas";
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
 
+import { expect, test } from "bun:test";
 import { DEFAULT_CATEGORIES } from "../auth.defaults";
 
 useTestDb();

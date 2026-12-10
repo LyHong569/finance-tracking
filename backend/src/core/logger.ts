@@ -3,14 +3,26 @@ import { env } from "@/config/env";
 type Level = "debug" | "info" | "warn" | "error";
 type Fields = Record<string, unknown>;
 
-const rank: Record<Level, number> = { debug: 10, info: 20, warn: 30, error: 40 };
-const minLevel: Level = { production: "info", development: "debug", test: "error" }[
-	env.NODE_ENV
-] as Level;
+const rank: Record<Level, number> = {
+	debug: 10,
+	info: 20,
+	warn: 30,
+	error: 40,
+};
+const minLevel: Level = {
+	production: "info",
+	development: "debug",
+	test: "error",
+}[env.NODE_ENV] as Level;
 
 const errorReplacer = (_key: string, value: unknown) =>
 	value instanceof Error
-		? { name: value.name, message: value.message, stack: value.stack, cause: value.cause }
+		? {
+				name: value.name,
+				message: value.message,
+				stack: value.stack,
+				cause: value.cause,
+			}
 		: value;
 
 export const formatJson = (level: Level, msg: string, fields: Fields) =>

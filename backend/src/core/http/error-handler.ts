@@ -29,7 +29,9 @@ export const errorHandler: ErrorHandler<IAppEnv> = (err, c) => {
 	}
 
 	return c.json(
-		{ error: { code: "INTERNAL", message: ERRORS.INTERNAL.message, requestId } },
+		{
+			error: { code: "INTERNAL", message: ERRORS.INTERNAL.message, requestId },
+		},
 		500,
 	);
 };

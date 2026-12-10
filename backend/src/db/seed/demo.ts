@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 
-import { db } from "@/db";
 import { todayIn } from "@/core/date";
+import { db } from "@/db";
 import { categories, exchangeRates, user, wallets } from "@/db/schemas";
 import { auth } from "@/lib/auth";
 import { transactionService } from "@/modules/transactions/transactions.service";
@@ -29,7 +29,7 @@ export const seedDemo = async () => {
 		userId: demo.id,
 		baseCode: "USD",
 		quoteCode: "KHR",
-		rate: "4100",
+		rate: "4000",
 		effectiveDate: todayIn("UTC"),
 	});
 

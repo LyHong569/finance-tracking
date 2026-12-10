@@ -14,7 +14,9 @@ const categoryBase = z.strictObject({
 
 export const createCategorySchema = categoryBase.omit({ isArchived: true });
 
-export const updateCategorySchema = patchSchema(categoryBase.omit({ type: true }));
+export const updateCategorySchema = patchSchema(
+	categoryBase.omit({ type: true }),
+);
 
 export const listCategoriesQuerySchema = z.object({
 	type: z.enum(CATEGORY_TYPES).optional(),

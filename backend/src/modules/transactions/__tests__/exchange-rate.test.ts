@@ -1,11 +1,11 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { todayIn } from "@/core/date";
 import { db } from "@/db";
 import { exchangeRates } from "@/db/schemas";
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
 import { createCategory, createWallet } from "@/test/factories";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -29,7 +29,10 @@ describe("POST /api/transactions without exchangeRate", () => {
 	test("base currency uses a rate of 1", async () => {
 		const res = await post({ amount: 10, currency: "USD" });
 
-		expect(await res.json()).toMatchObject({ exchangeRate: "1.00000000", baseAmount: "10.0000" });
+		expect((await res.json()).data).toMatchObject({
+			exchangeRate: "1.00000000",
+			baseAmount: "10.0000",
+		});
 	});
 
 	test("other currencies use the stored rate, inverted when needed", async () => {
@@ -43,7 +46,10 @@ describe("POST /api/transactions without exchangeRate", () => {
 
 		const res = await post({ amount: 24000, currency: "KHR" });
 
-		expect(await res.json()).toMatchObject({ exchangeRate: "0.00024390", baseAmount: "5.8536" });
+		expect((await res.json()).data).toMatchObject({
+			exchangeRate: "0.00024390",
+			baseAmount: "5.8536",
+		});
 	});
 
 	test("missing rate returns 400 EXCHANGE_RATE_REQUIRED", async () => {
@@ -57,8 +63,12 @@ describe("POST /api/transactions without exchangeRate", () => {
 	});
 
 	test("an explicit exchangeRate still wins", async () => {
-		const res = await post({ amount: 24000, currency: "KHR", exchangeRate: 0.00025 });
+		const res = await post({
+			amount: 24000,
+			currency: "KHR",
+			exchangeRate: 0.00025,
+		});
 
-		expect((await res.json()).exchangeRate).toBe("0.00025000");
+		expect((await res.json()).data.exchangeRate).toBe("0.00025000");
 	});
 });

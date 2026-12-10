@@ -14,7 +14,8 @@ export const signIn = async () => {
 			password: "password1234",
 		}),
 	});
-	if (!res.ok) throw new Error(`sign-up failed: ${res.status} ${await res.text()}`);
+	if (!res.ok)
+		throw new Error(`sign-up failed: ${res.status} ${await res.text()}`);
 
 	const { user } = (await res.json()) as { user: { id: string } };
 	const cookie = res.headers

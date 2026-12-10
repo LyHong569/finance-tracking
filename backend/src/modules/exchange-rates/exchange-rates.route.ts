@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 
+import { created, ok, okPaginated } from "@/core/http/response";
 import { validate } from "@/core/http/validate";
 import { idParamSchema } from "@/core/schemas/query";
 import { authMiddleware } from "@/modules/auth/auth.middleware";
@@ -15,20 +16,27 @@ import { exchangeRateService } from "./exchange-rates.service";
 export const exchangeRateRoutes = new Hono<IAuthUserSession>()
 	.use(authMiddleware)
 	.get("/", validate("query", listExchangeRatesQuerySchema), async (c) =>
-		c.json(await exchangeRateService.list(c.var.user.id, c.req.valid("query"))),
+		okPaginated(
+			c,
+			await exchangeRateService.list(c.var.user.id, c.req.valid("query")),
+		),
 	)
 	.get("/rate", validate("query", resolveExchangeRateQuerySchema), async (c) =>
-		c.json(await exchangeRateService.resolve(c.var.user.id, c.req.valid("query"))),
+		ok(
+			c,
+			await exchangeRateService.resolve(c.var.user.id, c.req.valid("query")),
+		),
 	)
 	.get("/:id", validate("param", idParamSchema), async (c) =>
-		c.json(
+		ok(
+			c,
 			await exchangeRateService.getById(c.var.user.id, c.req.valid("param").id),
 		),
 	)
 	.post("/", validate("json", createExchangeRateSchema), async (c) =>
-		c.json(
+		created(
+			c,
 			await exchangeRateService.create(c.var.user.id, c.req.valid("json")),
-			201,
 		),
 	)
 	.patch(
@@ -36,7 +44,8 @@ export const exchangeRateRoutes = new Hono<IAuthUserSession>()
 		validate("param", idParamSchema),
 		validate("json", updateExchangeRateSchema),
 		async (c) =>
-			c.json(
+			ok(
+				c,
 				await exchangeRateService.update(
 					c.var.user.id,
 					c.req.valid("param").id,

@@ -14,5 +14,7 @@ const pool = new Pool({
 export const db = drizzle(pool, {
 	schema,
 	casing: "snake_case",
-	logger: { logQuery: (query, params) => logger.debug("sql", { query, params }) },
+	logger: {
+		logQuery: (query, params) => logger.debug("sql", { query, params }),
+	},
 });

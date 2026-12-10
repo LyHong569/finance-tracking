@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
 import { createBudget } from "@/test/factories";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -16,11 +16,17 @@ const patch = (id: string, body: unknown) =>
 
 describe("PATCH /api/budgets/:id", () => {
 	test("updates only the fields sent", async () => {
-		const budget = await createBudget(user.userId, { name: "Food", amount: "300" });
+		const budget = await createBudget(user.userId, {
+			name: "Food",
+			amount: "300",
+		});
 
 		const res = await patch(budget.id, { amount: 450 });
 
-		expect(await res.json()).toMatchObject({ name: "Food", amount: "450.00" });
+		expect((await res.json()).data).toMatchObject({
+			name: "Food",
+			amount: "450.00",
+		});
 	});
 
 	test("rejects an endDate before the stored startDate with 400, not a DB error", async () => {

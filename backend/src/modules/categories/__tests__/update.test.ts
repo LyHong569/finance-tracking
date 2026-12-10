@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
 import { createCategory } from "@/test/factories";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -19,8 +19,12 @@ describe("PATCH /api/categories/:id", () => {
 		const parent = await createCategory(user.userId);
 		const category = await createCategory(user.userId);
 
-		expect(await (await patch(category.id, { parentId: parent.id })).json()).toMatchObject({ parentId: parent.id });
-		expect(await (await patch(category.id, { parentId: null })).json()).toMatchObject({ parentId: null });
+		expect(
+			(await (await patch(category.id, { parentId: parent.id })).json()).data,
+		).toMatchObject({ parentId: parent.id });
+		expect(
+			(await (await patch(category.id, { parentId: null })).json()).data,
+		).toMatchObject({ parentId: null });
 	});
 
 	test("can't be its own parent", async () => {

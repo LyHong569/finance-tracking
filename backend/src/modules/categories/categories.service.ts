@@ -38,7 +38,7 @@ export const categoryService = {
 	getById,
 
 	async list(userId: string, query: ListCategoriesQuery) {
-		return { data: await repo.findMany(userId, query) };
+		return repo.findMany(userId, query);
 	},
 
 	async create(userId: string, input: CreateCategoryInput) {

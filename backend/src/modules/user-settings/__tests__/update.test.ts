@@ -1,8 +1,12 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
-import { createCategory, createTransaction, createWallet } from "@/test/factories";
+import {
+	createCategory,
+	createTransaction,
+	createWallet,
+} from "@/test/factories";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -11,13 +15,20 @@ beforeEach(async () => {
 	user = await signIn();
 });
 
-const patch = (body: unknown) => user.request("/api/user-settings", { method: "PATCH", body });
+const patch = (body: unknown) =>
+	user.request("/api/user-settings", { method: "PATCH", body });
 
 describe("PATCH /api/user-settings", () => {
 	test("updates timezone and base currency", async () => {
-		const res = await patch({ timezone: "Asia/Phnom_Penh", baseCurrency: "KHR" });
+		const res = await patch({
+			timezone: "Asia/Phnom_Penh",
+			baseCurrency: "KHR",
+		});
 
-		expect(await res.json()).toMatchObject({ timezone: "Asia/Phnom_Penh", baseCurrency: "KHR" });
+		expect((await res.json()).data).toMatchObject({
+			timezone: "Asia/Phnom_Penh",
+			baseCurrency: "KHR",
+		});
 	});
 
 	test("locks base currency once transactions exist", async () => {

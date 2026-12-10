@@ -3,7 +3,10 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { categories } from "@/db/schemas";
 
-import type { ListCategoriesQuery, UpdateCategoryInput } from "./categories.schema";
+import type {
+	ListCategoriesQuery,
+	UpdateCategoryInput,
+} from "./categories.schema";
 
 const owned = (userId: string, id?: string) =>
 	and(

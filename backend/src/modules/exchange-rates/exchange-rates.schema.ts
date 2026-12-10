@@ -30,9 +30,16 @@ export const listExchangeRatesQuerySchema = paginationSchema.extend({
 
 export const resolveExchangeRateQuerySchema = z
 	.object({ from: currency, to: currency, date: z.iso.date().optional() })
-	.refine((v) => v.from !== v.to, { path: ["to"], message: "Must differ from from" });
+	.refine((v) => v.from !== v.to, {
+		path: ["to"],
+		message: "Must differ from from",
+	});
 
 export type CreateExchangeRateInput = z.infer<typeof createExchangeRateSchema>;
 export type UpdateExchangeRateInput = z.infer<typeof updateExchangeRateSchema>;
-export type ListExchangeRatesQuery = z.infer<typeof listExchangeRatesQuerySchema>;
-export type ResolveExchangeRateQuery = z.infer<typeof resolveExchangeRateQuerySchema>;
+export type ListExchangeRatesQuery = z.infer<
+	typeof listExchangeRatesQuerySchema
+>;
+export type ResolveExchangeRateQuery = z.infer<
+	typeof resolveExchangeRateQuerySchema
+>;

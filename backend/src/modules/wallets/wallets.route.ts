@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 
+import { created, ok } from "@/core/http/response";
 import { validate } from "@/core/http/validate";
 import { idParamSchema } from "@/core/schemas/query";
 import { authMiddleware } from "@/modules/auth/auth.middleware";
@@ -14,20 +15,21 @@ import { walletService } from "./wallets.service";
 export const walletRoutes = new Hono<IAuthUserSession>()
 	.use(authMiddleware)
 	.get("/", validate("query", listWalletsQuerySchema), async (c) =>
-		c.json(await walletService.list(c.var.user.id, c.req.valid("query"))),
+		ok(c, await walletService.list(c.var.user.id, c.req.valid("query"))),
 	)
 	.get("/:id", validate("param", idParamSchema), async (c) =>
-		c.json(await walletService.getById(c.var.user.id, c.req.valid("param").id)),
+		ok(c, await walletService.getById(c.var.user.id, c.req.valid("param").id)),
 	)
 	.post("/", validate("json", createWalletSchema), async (c) =>
-		c.json(await walletService.create(c.var.user.id, c.req.valid("json")), 201),
+		created(c, await walletService.create(c.var.user.id, c.req.valid("json"))),
 	)
 	.patch(
 		"/:id",
 		validate("param", idParamSchema),
 		validate("json", updateWalletSchema),
 		async (c) =>
-			c.json(
+			ok(
+				c,
 				await walletService.update(
 					c.var.user.id,
 					c.req.valid("param").id,

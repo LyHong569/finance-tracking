@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
 import { createCategory } from "@/test/factories";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -11,15 +11,25 @@ beforeEach(async () => {
 	user = await signIn();
 });
 
-const post = (body: unknown) => user.request("/api/budgets", { method: "POST", body });
-const base = { name: "Food", amount: 300, period: "monthly", startDate: "2026-01-01" };
+const post = (body: unknown) =>
+	user.request("/api/budgets", { method: "POST", body });
+const base = {
+	name: "Food",
+	amount: 300,
+	period: "monthly",
+	startDate: "2026-01-01",
+};
 
 describe("POST /api/budgets", () => {
 	test("creates an overall budget without a category", async () => {
 		const res = await post(base);
 
 		expect(res.status).toBe(201);
-		expect(await res.json()).toMatchObject({ name: "Food", amount: "300.00", endDate: null });
+		expect((await res.json()).data).toMatchObject({
+			name: "Food",
+			amount: "300.00",
+			endDate: null,
+		});
 	});
 
 	test("creates a budget for an expense category", async () => {

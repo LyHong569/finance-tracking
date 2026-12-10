@@ -1,8 +1,12 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
-import { createCategory, createTransaction, createWallet } from "@/test/factories";
+import {
+	createCategory,
+	createTransaction,
+	createWallet,
+} from "@/test/factories";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -24,7 +28,8 @@ const list = async (query = "") => {
 
 describe("GET /api/transactions", () => {
 	test("paginates and reports totals", async () => {
-		for (let i = 0; i < 3; i++) await createTransaction(user.userId, walletId, categoryId);
+		for (let i = 0; i < 3; i++)
+			await createTransaction(user.userId, walletId, categoryId);
 
 		const { data, meta } = await list("?limit=2&page=2");
 
@@ -37,7 +42,9 @@ describe("GET /api/transactions", () => {
 		const otherWallet = await createWallet(other.userId);
 		const otherCategory = await createCategory(other.userId);
 		await createTransaction(other.userId, otherWallet.id, otherCategory.id);
-		await createTransaction(user.userId, walletId, categoryId, { deletedAt: new Date() });
+		await createTransaction(user.userId, walletId, categoryId, {
+			deletedAt: new Date(),
+		});
 		const mine = await createTransaction(user.userId, walletId, categoryId);
 
 		const { data } = await list();
@@ -46,12 +53,24 @@ describe("GET /api/transactions", () => {
 	});
 
 	test("searches note and sorts by amount", async () => {
-		await createTransaction(user.userId, walletId, categoryId, { note: "coffee", baseAmount: "3" });
-		await createTransaction(user.userId, walletId, categoryId, { note: "coffee beans", baseAmount: "20" });
-		await createTransaction(user.userId, walletId, categoryId, { note: "rent", baseAmount: "500" });
+		await createTransaction(user.userId, walletId, categoryId, {
+			note: "coffee",
+			baseAmount: "3",
+		});
+		await createTransaction(user.userId, walletId, categoryId, {
+			note: "coffee beans",
+			baseAmount: "20",
+		});
+		await createTransaction(user.userId, walletId, categoryId, {
+			note: "rent",
+			baseAmount: "500",
+		});
 
 		const { data } = await list("?search=coffee&sortBy=amount&sortOrder=asc");
 
-		expect(data.map((t: { note: string }) => t.note)).toEqual(["coffee", "coffee beans"]);
+		expect(data.map((t: { note: string }) => t.note)).toEqual([
+			"coffee",
+			"coffee beans",
+		]);
 	});
 });

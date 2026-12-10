@@ -1,9 +1,10 @@
-import { beforeAll, beforeEach } from "bun:test";
 import { sql } from "drizzle-orm";
 import { Client } from "pg";
 
 import { db } from "@/db";
 import { seedCurrencies } from "@/db/seed/currencies";
+
+import { beforeAll, beforeEach } from "bun:test";
 
 let ready: Promise<void> | undefined;
 

@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
 import { createBudget } from "@/test/factories";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -19,12 +19,26 @@ const names = async (query = "") => {
 
 describe("GET /api/budgets", () => {
 	test("from/to returns budgets active in that range", async () => {
-		await createBudget(user.userId, { name: "ended", startDate: "2025-01-01", endDate: "2025-06-30" });
+		await createBudget(user.userId, {
+			name: "ended",
+			startDate: "2025-01-01",
+			endDate: "2025-06-30",
+		});
 		await createBudget(user.userId, { name: "open", startDate: "2025-01-01" });
-		await createBudget(user.userId, { name: "overlaps", startDate: "2026-03-01", endDate: "2026-03-31" });
-		await createBudget(user.userId, { name: "future", startDate: "2027-01-01" });
+		await createBudget(user.userId, {
+			name: "overlaps",
+			startDate: "2026-03-01",
+			endDate: "2026-03-31",
+		});
+		await createBudget(user.userId, {
+			name: "future",
+			startDate: "2027-01-01",
+		});
 
-		expect(await names("?from=2026-03-15&to=2026-04-15")).toEqual(["open", "overlaps"]);
+		expect(await names("?from=2026-03-15&to=2026-04-15")).toEqual([
+			"open",
+			"overlaps",
+		]);
 	});
 
 	test("hides other users' and deleted budgets", async () => {

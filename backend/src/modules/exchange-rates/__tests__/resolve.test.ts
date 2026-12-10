@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -10,13 +10,19 @@ beforeEach(async () => {
 	user = await signIn();
 });
 
-const addRate = (baseCode: string, quoteCode: string, rate: number, effectiveDate: string) =>
+const addRate = (
+	baseCode: string,
+	quoteCode: string,
+	rate: number,
+	effectiveDate: string,
+) =>
 	user.request("/api/exchange-rates", {
 		method: "POST",
 		body: { baseCode, quoteCode, rate, effectiveDate },
 	});
 
-const resolve = (query: string) => user.request(`/api/exchange-rates/rate?${query}`);
+const resolve = (query: string) =>
+	user.request(`/api/exchange-rates/rate?${query}`);
 
 describe("GET /api/exchange-rates/rate", () => {
 	test("uses the latest rate on or before the date", async () => {
@@ -26,7 +32,10 @@ describe("GET /api/exchange-rates/rate", () => {
 
 		const res = await resolve("from=USD&to=KHR&date=2026-07-15");
 
-		expect(await res.json()).toMatchObject({ rate: "4100.00000000", effectiveDate: "2026-06-01" });
+		expect((await res.json()).data).toMatchObject({
+			rate: "4100.00000000",
+			effectiveDate: "2026-06-01",
+		});
 	});
 
 	test("inverts a rate stored in the other direction", async () => {
@@ -34,7 +43,7 @@ describe("GET /api/exchange-rates/rate", () => {
 
 		const res = await resolve("from=KHR&to=USD&date=2026-02-01");
 
-		expect((await res.json()).rate).toBe("0.00024390");
+		expect((await res.json()).data.rate).toBe("0.00024390");
 	});
 
 	test("returns 404 when no rate exists yet", async () => {

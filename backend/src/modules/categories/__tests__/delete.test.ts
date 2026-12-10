@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
 import { createCategory } from "@/test/factories";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -11,14 +11,17 @@ beforeEach(async () => {
 	user = await signIn();
 });
 
-const remove = (id: string) => user.request(`/api/categories/${id}`, { method: "DELETE" });
+const remove = (id: string) =>
+	user.request(`/api/categories/${id}`, { method: "DELETE" });
 
 describe("DELETE /api/categories/:id", () => {
 	test("soft-deletes, then the category is gone", async () => {
 		const category = await createCategory(user.userId);
 
 		expect((await remove(category.id)).status).toBe(204);
-		expect((await user.request(`/api/categories/${category.id}`)).status).toBe(404);
+		expect((await user.request(`/api/categories/${category.id}`)).status).toBe(
+			404,
+		);
 	});
 
 	test("refuses while it has subcategories", async () => {

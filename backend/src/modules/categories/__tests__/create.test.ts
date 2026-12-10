@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
 import { createCategory } from "@/test/factories";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -11,22 +11,31 @@ beforeEach(async () => {
 	user = await signIn();
 });
 
-const post = (body: unknown) => user.request("/api/categories", { method: "POST", body });
+const post = (body: unknown) =>
+	user.request("/api/categories", { method: "POST", body });
 
 describe("POST /api/categories", () => {
 	test("creates a subcategory under a top-level parent of the same type", async () => {
 		const parent = await createCategory(user.userId, { type: "expense" });
 
-		const res = await post({ name: "Coffee", type: "expense", parentId: parent.id });
+		const res = await post({
+			name: "Coffee",
+			type: "expense",
+			parentId: parent.id,
+		});
 
 		expect(res.status).toBe(201);
-		expect(await res.json()).toMatchObject({ parentId: parent.id });
+		expect((await res.json()).data).toMatchObject({ parentId: parent.id });
 	});
 
 	test("rejects a parent of a different type", async () => {
 		const parent = await createCategory(user.userId, { type: "income" });
 
-		const res = await post({ name: "Coffee", type: "expense", parentId: parent.id });
+		const res = await post({
+			name: "Coffee",
+			type: "expense",
+			parentId: parent.id,
+		});
 
 		expect((await res.json()).error.code).toBe("INVALID_PARENT_CATEGORY");
 	});
@@ -35,7 +44,11 @@ describe("POST /api/categories", () => {
 		const top = await createCategory(user.userId);
 		const child = await createCategory(user.userId, { parentId: top.id });
 
-		const res = await post({ name: "Grandchild", type: "expense", parentId: child.id });
+		const res = await post({
+			name: "Grandchild",
+			type: "expense",
+			parentId: child.id,
+		});
 
 		expect((await res.json()).error.code).toBe("INVALID_PARENT_CATEGORY");
 	});

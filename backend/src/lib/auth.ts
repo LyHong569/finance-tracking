@@ -2,8 +2,9 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { openAPI } from "better-auth/plugins";
 
+import { CURRENCY_CODES, DEFAULT_CATEGORIES } from "@/config/constants";
 import { db } from "@/db";
-import { createUserDefaults } from "@/modules/auth/auth.defaults";
+import { categories, userSettings, wallets } from "@/db/schemas";
 
 export const auth = betterAuth({
 	database: drizzleAdapter(db, { provider: "pg" }),
@@ -20,3 +21,17 @@ export const auth = betterAuth({
 	},
 	plugins: [openAPI()],
 });
+
+const createUserDefaults = (userId: string) =>
+	db.transaction(async (tx) => {
+		await tx.insert(userSettings).values({ userId });
+		await tx
+			.insert(categories)
+			.values(DEFAULT_CATEGORIES.map((category) => ({ ...category, userId })));
+		await tx.insert(wallets).values({
+			userId,
+			name: "Cash",
+			type: "cash",
+			currency: CURRENCY_CODES[0],
+		});
+	});

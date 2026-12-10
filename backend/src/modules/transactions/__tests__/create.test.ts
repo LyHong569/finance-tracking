@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { app } from "@/app";
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
 import { createCategory, createWallet } from "@/test/factories";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -30,9 +30,13 @@ describe("POST /api/transactions", () => {
 		});
 
 		expect(res.status).toBe(201);
-		const body = await res.json();
-		expect(body).toMatchObject({ amount: "12.50", baseAmount: "6.2500", userId: user.userId });
-		expect(body.no).toStartWith("TRX-");
+		const { data } = await res.json();
+		expect(data).toMatchObject({
+			amount: "12.50",
+			baseAmount: "6.2500",
+			userId: user.userId,
+		});
+		expect(data.no).toStartWith("TRX-");
 	});
 
 	test("creates a transfer between two owned wallets", async () => {

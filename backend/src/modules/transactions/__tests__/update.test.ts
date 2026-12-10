@@ -1,8 +1,12 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
-import { createCategory, createTransaction, createWallet } from "@/test/factories";
+import {
+	createCategory,
+	createTransaction,
+	createWallet,
+} from "@/test/factories";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -29,7 +33,10 @@ describe("PATCH /api/transactions/:id", () => {
 		const res = await patch(trx.id, { exchangeRate: 4000 });
 
 		expect(res.status).toBe(200);
-		expect(await res.json()).toMatchObject({ amount: "10.00", baseAmount: "40000.0000" });
+		expect((await res.json()).data).toMatchObject({
+			amount: "10.00",
+			baseAmount: "40000.0000",
+		});
 	});
 
 	test("concurrent PATCHes of amount and rate keep baseAmount consistent", async () => {
@@ -38,10 +45,19 @@ describe("PATCH /api/transactions/:id", () => {
 			exchangeRate: "1",
 		});
 
-		await Promise.all([patch(trx.id, { amount: 20 }), patch(trx.id, { exchangeRate: 2 })]);
+		await Promise.all([
+			patch(trx.id, { amount: 20 }),
+			patch(trx.id, { exchangeRate: 2 }),
+		]);
 
-		const final = await (await user.request(`/api/transactions/${trx.id}`)).json();
-		expect(final).toMatchObject({ amount: "20.00", exchangeRate: "2.00000000", baseAmount: "40.0000" });
+		const { data: final } = await (
+			await user.request(`/api/transactions/${trx.id}`)
+		).json();
+		expect(final).toMatchObject({
+			amount: "20.00",
+			exchangeRate: "2.00000000",
+			baseAmount: "40.0000",
+		});
 	});
 
 	test("rejects destinationAmount on a non-transfer", async () => {
@@ -56,7 +72,11 @@ describe("PATCH /api/transactions/:id", () => {
 		const other = await signIn();
 		const otherWallet = await createWallet(other.userId);
 		const otherCategory = await createCategory(other.userId);
-		const theirs = await createTransaction(other.userId, otherWallet.id, otherCategory.id);
+		const theirs = await createTransaction(
+			other.userId,
+			otherWallet.id,
+			otherCategory.id,
+		);
 
 		const res = await patch(theirs.id, { note: "mine now" });
 

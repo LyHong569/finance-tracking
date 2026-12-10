@@ -15,7 +15,9 @@ const walletBase = z.strictObject({
 
 export const createWalletSchema = walletBase.omit({ isArchived: true });
 
-export const updateWalletSchema = patchSchema(walletBase.omit({ currency: true }));
+export const updateWalletSchema = patchSchema(
+	walletBase.omit({ currency: true }),
+);
 
 export const listWalletsQuerySchema = z.object({
 	includeArchived: z.stringbool().default(false),

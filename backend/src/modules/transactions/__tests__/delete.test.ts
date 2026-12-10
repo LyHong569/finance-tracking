@@ -1,8 +1,12 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
-import { createCategory, createTransaction, createWallet } from "@/test/factories";
+import {
+	createCategory,
+	createTransaction,
+	createWallet,
+} from "@/test/factories";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -11,7 +15,8 @@ beforeEach(async () => {
 	user = await signIn();
 });
 
-const remove = (id: string) => user.request(`/api/transactions/${id}`, { method: "DELETE" });
+const remove = (id: string) =>
+	user.request(`/api/transactions/${id}`, { method: "DELETE" });
 
 describe("DELETE /api/transactions/:id", () => {
 	test("soft-deletes, then the transaction is gone", async () => {
@@ -20,7 +25,9 @@ describe("DELETE /api/transactions/:id", () => {
 		const trx = await createTransaction(user.userId, wallet.id, category.id);
 
 		expect((await remove(trx.id)).status).toBe(204);
-		expect((await user.request(`/api/transactions/${trx.id}`)).status).toBe(404);
+		expect((await user.request(`/api/transactions/${trx.id}`)).status).toBe(
+			404,
+		);
 		expect((await remove(trx.id)).status).toBe(404);
 	});
 

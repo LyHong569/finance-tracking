@@ -1,8 +1,8 @@
-import { expect, test } from "bun:test";
 import { Hono } from "hono";
 import { requestId } from "hono/request-id";
 import z from "zod";
 
+import { expect, test } from "bun:test";
 import { errorHandler } from "../error-handler";
 import { AppError } from "../errors";
 import { validate } from "../validate";
@@ -32,7 +32,11 @@ test("AppError returns its status, code and the request id", async () => {
 test("validation failures share the same error shape", async () => {
 	const bad = await app.request("/v?n=x");
 	expect(bad.status).toBe(400);
-	expect((await bad.json()).error.code).toBe("VALIDATION_FAILED");
+	const body = await bad.json();
+	expect(body.error.code).toBe("VALIDATION_FAILED");
+	expect(body.error.details).toEqual([
+		{ field: "n", message: expect.any(String) },
+	]);
 
 	expect((await app.request("/v?n=2")).status).toBe(200);
 });
@@ -42,5 +46,8 @@ test("unknown errors return a generic 500 without leaking the message", async ()
 	const { error } = await res.json();
 
 	expect(res.status).toBe(500);
-	expect(error).toMatchObject({ code: "INTERNAL", message: "Internal Server Error" });
+	expect(error).toMatchObject({
+		code: "INTERNAL",
+		message: "Internal Server Error",
+	});
 });

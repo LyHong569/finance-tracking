@@ -11,7 +11,6 @@ declare global {
 	}
 
 	interface IAppEnv {
-		Variables: RequestIdVariables &
-			Partial<IAuthUserSession["Variables"]>;
+		Variables: RequestIdVariables & Partial<IAuthUserSession["Variables"]>;
 	}
 }

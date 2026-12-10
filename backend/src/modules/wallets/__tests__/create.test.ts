@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -10,14 +10,23 @@ beforeEach(async () => {
 	user = await signIn();
 });
 
-const post = (body: unknown) => user.request("/api/wallets", { method: "POST", body });
+const post = (body: unknown) =>
+	user.request("/api/wallets", { method: "POST", body });
 
 describe("POST /api/wallets", () => {
 	test("creates a wallet whose balance starts at the opening balance", async () => {
-		const res = await post({ name: "ABA", type: "bank", currency: "USD", openingBalance: 120 });
+		const res = await post({
+			name: "ABA",
+			type: "bank",
+			currency: "USD",
+			openingBalance: 120,
+		});
 
 		expect(res.status).toBe(201);
-		expect(await res.json()).toMatchObject({ name: "ABA", balance: "120.00" });
+		expect((await res.json()).data).toMatchObject({
+			name: "ABA",
+			balance: "120.00",
+		});
 	});
 
 	test("duplicate name returns 409 CONFLICT, not 500", async () => {

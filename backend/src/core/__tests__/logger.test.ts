@@ -1,5 +1,4 @@
 import { expect, test } from "bun:test";
-
 import { formatJson } from "../logger";
 
 test("errors keep message, stack and cause in JSON logs", () => {

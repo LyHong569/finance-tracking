@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, test } from "bun:test";
-
 import { signIn } from "@/test/auth";
 import { useTestDb } from "@/test/db";
 import { createWallet } from "@/test/factories";
+
+import { beforeEach, describe, expect, test } from "bun:test";
 
 useTestDb();
 
@@ -20,7 +20,10 @@ describe("PATCH /api/wallets/:id", () => {
 
 		const res = await patch(wallet.id, { name: "Savings", isArchived: true });
 
-		expect(await res.json()).toMatchObject({ name: "Savings", isArchived: true });
+		expect((await res.json()).data).toMatchObject({
+			name: "Savings",
+			isArchived: true,
+		});
 	});
 
 	test("returns 404 for another user's wallet", async () => {

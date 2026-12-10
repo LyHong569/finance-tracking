@@ -1,9 +1,6 @@
 import z from "zod";
 
-import {
-	CURRENCY_CODES,
-	TRANSACTION_TYPES,
-} from "@/config/constants";
+import { CURRENCY_CODES, TRANSACTION_TYPES } from "@/config/constants";
 import { decimal } from "@/core/schemas/decimal";
 import { paginationSchema } from "@/core/schemas/query";
 

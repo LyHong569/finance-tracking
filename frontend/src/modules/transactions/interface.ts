@@ -24,6 +24,6 @@ export interface Transaction {
 	date: string;
 	time: string;
 	amount: number;
-	type: "income" | "expense";
+	type: "income" | "expense" | "transfer";
 	note: string;
 }

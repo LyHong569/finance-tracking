@@ -1,6 +1,5 @@
 import {
 	IconCalendar,
-	IconClock,
 	IconCurrencyDollar,
 	IconNotes,
 	IconWallet,
@@ -93,7 +92,6 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 			className="flex h-full flex-col justify-between"
 		>
 			<div className="space-y-5 overflow-y-auto p-4 sm:p-6">
-				{/* Global Form Errors */}
 				<form.Subscribe selector={(state) => [state.errors]}>
 					{([errors]) => {
 						if (!errors || errors.length === 0) return null;
@@ -105,7 +103,6 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 					}}
 				</form.Subscribe>
 
-				{/* 1. Transaction Type */}
 				<form.Field name="type">
 					{(field) => (
 						<div className="space-y-1.5">
@@ -135,18 +132,31 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 									onClick={() => field.handleChange("income")}
 									className={`h-9 flex-1 font-medium text-xs transition-colors ${
 										field.state.value === "income"
-											? "bg-primary text-white hover:bg-primary/90"
+											? "bg-secondary text-white hover:bg-secondary/90"
 											: "bg-background text-neutral hover:text-foreground"
 									}`}
 								>
 									Income
+								</Button>
+								<Button
+									type="button"
+									variant={
+										field.state.value === "transfer" ? "default" : "outline"
+									}
+									onClick={() => field.handleChange("transfer")}
+									className={`h-9 flex-1 font-medium text-xs transition-colors ${
+										field.state.value === "transfer"
+											? "bg-secondary text-white hover:bg-secondary/90"
+											: "bg-background text-neutral hover:text-foreground"
+									}`}
+								>
+									Transfer
 								</Button>
 							</ButtonGroup>
 						</div>
 					)}
 				</form.Field>
 
-				{/* 2. Amount Input */}
 				<form.Field name="amount">
 					{(field) => {
 						const hasError = field.state.meta.errors.length > 0;
@@ -189,53 +199,6 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 					}}
 				</form.Field>
 
-				{/* 3. Category Select */}
-				<form.Field name="categoryId">
-					{(field) => {
-						const hasError = field.state.meta.errors.length > 0;
-						return (
-							<div className="space-y-1.5">
-								<span className="block font-medium text-neutral text-xs uppercase tracking-wider">
-									Category
-								</span>
-								<Select
-									value={
-										field.state.value !== null ? String(field.state.value) : ""
-									}
-									onValueChange={(val) => {
-										if (val) field.handleChange(Number(val));
-									}}
-								>
-									<SelectTrigger
-										className={`h-10 w-full bg-background text-sm ${
-											hasError ? "border-red-500" : ""
-										}`}
-									>
-										<SelectValue placeholder="Select Category" />
-									</SelectTrigger>
-									<SelectContent className="max-h-60">
-										{CATEGORY_OPTIONS.map((cat) => {
-											const CatIcon = cat.icon;
-											return (
-												<SelectItem key={cat.id} value={String(cat.id)}>
-													<div className="flex items-center gap-2">
-														<CatIcon className="size-4 text-neutral" />
-														<span>{cat.name}</span>
-													</div>
-												</SelectItem>
-											);
-										})}
-									</SelectContent>
-								</Select>
-								{hasError && (
-									<FieldErrorMessage error={field.state.meta.errors[0]} />
-								)}
-							</div>
-						);
-					}}
-				</form.Field>
-
-				{/* 4. Wallet Select */}
 				<form.Field name="walletId">
 					{(field) => {
 						const hasError = field.state.meta.errors.length > 0;
@@ -281,78 +244,146 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 					}}
 				</form.Field>
 
-				{/* 5. Date and Time */}
-				<div className="grid grid-cols-2 gap-3">
-					<form.Field name="date">
-						{(field) => {
-							const hasError = field.state.meta.errors.length > 0;
-							return (
-								<div className="space-y-1.5">
-									<label
-										htmlFor="tx-date"
-										className="block font-medium text-neutral text-xs uppercase tracking-wider"
-									>
-										Date
-									</label>
-									<div className="relative">
-										<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5">
-											<IconCalendar className="size-4 text-neutral" />
-										</div>
-										<Input
-											id="tx-date"
-											type="date"
-											value={field.state.value}
-											onChange={(e) => field.handleChange(e.target.value)}
-											onBlur={field.handleBlur}
-											className={`h-10 bg-background pl-8 text-xs ${
-												hasError ? "border-red-500" : ""
-											}`}
-										/>
-									</div>
-									{hasError && (
-										<FieldErrorMessage error={field.state.meta.errors[0]} />
-									)}
-								</div>
-							);
-						}}
-					</form.Field>
+				<form.Subscribe selector={(state) => state.values.type}>
+					{(type) => (
+						<>
+							{type === "transfer" ? (
+								<form.Field name="destinationWalletId">
+									{(field) => {
+										const hasError = field.state.meta.errors.length > 0;
+										return (
+											<div className="space-y-1.5">
+												<span className="block font-medium text-neutral text-xs uppercase tracking-wider">
+													Destination Wallet / Account
+												</span>
+												<Select
+													value={
+														field.state.value !== null
+															? String(field.state.value)
+															: ""
+													}
+													onValueChange={(val) => {
+														if (val) field.handleChange(Number(val));
+													}}
+												>
+													<SelectTrigger
+														className={`h-10 w-full bg-background text-sm ${
+															hasError ? "border-red-500" : ""
+														}`}
+													>
+														<SelectValue placeholder="Select Destination Wallet" />
+													</SelectTrigger>
+													<SelectContent>
+														{WALLET_OPTIONS.map((w) => (
+															<SelectItem key={w.id} value={String(w.id)}>
+																<div className="flex items-center gap-2">
+																	<IconWallet className="size-4 text-neutral" />
+																	<span>{w.name}</span>
+																	<span className="text-neutral text-xs">
+																		({w.type})
+																	</span>
+																</div>
+															</SelectItem>
+														))}
+													</SelectContent>
+												</Select>
+												{hasError && (
+													<FieldErrorMessage
+														error={field.state.meta.errors[0]}
+													/>
+												)}
+											</div>
+										);
+									}}
+								</form.Field>
+							) : (
+								<form.Field name="categoryId">
+									{(field) => {
+										const hasError = field.state.meta.errors.length > 0;
+										return (
+											<div className="space-y-1.5">
+												<span className="block font-medium text-neutral text-xs uppercase tracking-wider">
+													Category
+												</span>
+												<Select
+													value={
+														field.state.value !== null
+															? String(field.state.value)
+															: ""
+													}
+													onValueChange={(val) => {
+														if (val) field.handleChange(Number(val));
+													}}
+												>
+													<SelectTrigger
+														className={`h-10 w-full bg-background text-sm ${
+															hasError ? "border-red-500" : ""
+														}`}
+													>
+														<SelectValue placeholder="Select Category" />
+													</SelectTrigger>
+													<SelectContent className="max-h-60">
+														{CATEGORY_OPTIONS.map((cat) => {
+															const CatIcon = cat.icon;
+															return (
+																<SelectItem key={cat.id} value={String(cat.id)}>
+																	<div className="flex items-center gap-2">
+																		<CatIcon className="size-4 text-neutral" />
+																		<span>{cat.name}</span>
+																	</div>
+																</SelectItem>
+															);
+														})}
+													</SelectContent>
+												</Select>
+												{hasError && (
+													<FieldErrorMessage
+														error={field.state.meta.errors[0]}
+													/>
+												)}
+											</div>
+										);
+									}}
+								</form.Field>
+							)}
+						</>
+					)}
+				</form.Subscribe>
 
-					<form.Field name="time">
-						{(field) => {
-							const hasError = field.state.meta.errors.length > 0;
-							return (
-								<div className="space-y-1.5">
-									<label
-										htmlFor="tx-time"
-										className="block font-medium text-neutral text-xs uppercase tracking-wider"
-									>
-										Time
-									</label>
-									<div className="relative">
-										<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5">
-											<IconClock className="size-4 text-neutral" />
-										</div>
-										<Input
-											id="tx-time"
-											type="time"
-											value={field.state.value}
-											onChange={(e) => field.handleChange(e.target.value)}
-											onBlur={field.handleBlur}
-											className={`h-10 bg-background pl-8 text-xs ${
-												hasError ? "border-red-500" : ""
-											}`}
-										/>
+				<form.Field name="date">
+					{(field) => {
+						const hasError = field.state.meta.errors.length > 0;
+						return (
+							<div className="space-y-1.5">
+								<label
+									htmlFor="tx-date"
+									className="block font-medium text-neutral text-xs uppercase tracking-wider"
+								>
+									Date
+								</label>
+								<div className="relative">
+									<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5">
+										<IconCalendar className="size-4 text-neutral" />
 									</div>
-									{hasError && (
-										<FieldErrorMessage error={field.state.meta.errors[0]} />
-									)}
+									<Input
+										id="tx-date"
+										type="date"
+										value={field.state.value}
+										onChange={(e) => field.handleChange(e.target.value)}
+										onBlur={field.handleBlur}
+										className={`h-10 bg-background pl-8 text-xs ${
+											hasError ? "border-red-500" : ""
+										}`}
+									/>
 								</div>
-							);
-						}}
-					</form.Field>
-				</div>
+								{hasError && (
+									<FieldErrorMessage error={field.state.meta.errors[0]} />
+								)}
+							</div>
+						);
+					}}
+				</form.Field>
 
-				{/* 6. Note / Description */}
 				<form.Field name="note">
 					{(field) => (
 						<div className="space-y-1.5">

@@ -141,7 +141,7 @@ export default function TransactionPage() {
 	const [selectedCategory, setSelectedCategory] = useState("ALL");
 	const [selectedWallet, setSelectedWallet] = useState("ALL");
 	const [selectedType, setSelectedType] = useState<
-		"ALL" | "income" | "expense"
+		"ALL" | "income" | "expense" | "transfer"
 	>("ALL");
 	const [currentPage, setCurrentPage] = useState(1);
 
@@ -164,7 +164,6 @@ export default function TransactionPage() {
 		setIsDrawerOpen(false);
 	};
 
-	// Filter transactions
 	const filteredTransactions = useMemo(() => {
 		return transactions.filter((item) => {
 			const matchesSearch =

@@ -21,8 +21,8 @@ interface Props {
 	wallets: string[];
 	selectedWallet: string;
 	onWalletChange: (value: string) => void;
-	selectedType: "ALL" | "income" | "expense";
-	onTypeChange: (value: "ALL" | "income" | "expense") => void;
+	selectedType: "ALL" | "income" | "expense" | "transfer";
+	onTypeChange: (value: "ALL" | "income" | "expense" | "transfer") => void;
 	hasActiveFilters: boolean;
 	onReset: () => void;
 }
@@ -70,7 +70,7 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 						value={selectedCategory}
 						onValueChange={(val) => onCategoryChange(val as string)}
 					>
-						<SelectTrigger className="h-9! min-w-37.5 bg-background">
+						<SelectTrigger className="min-w-37.5 bg-background">
 							<SelectValue placeholder="All Categories" />
 						</SelectTrigger>
 						<SelectContent alignItemWithTrigger={false}>
@@ -86,7 +86,7 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 						value={selectedWallet}
 						onValueChange={(val) => onWalletChange(val as string)}
 					>
-						<SelectTrigger className="h-9! min-w-35 bg-background">
+						<SelectTrigger className="min-w-35 bg-background">
 							<SelectValue placeholder="All Wallets" />
 						</SelectTrigger>
 						<SelectContent alignItemWithTrigger={false}>
@@ -99,7 +99,7 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 					</Select>
 
 					<ButtonGroup className="h-9">
-						{(["ALL", "income", "expense"] as const).map((type) => (
+						{(["ALL", "income", "expense", "transfer"] as const).map((type) => (
 							<Button
 								key={type}
 								type="button"

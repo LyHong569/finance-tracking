@@ -42,7 +42,7 @@ const mainNavItems: NavItem[] = [
 ];
 
 const generalNavItems: NavItem[] = [
-	{ label: "Settings", to: ROUTES.SETTINGS, icon: IconSettings },
+	{ label: "Wallets", to: ROUTES.WALLETS, icon: IconWallet },
 ];
 
 export const DashboardLayout: React.FC<React.PropsWithChildren> = ({

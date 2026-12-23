@@ -45,7 +45,7 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 	} = props;
 
 	return (
-		<div className="space-y-4 rounded-xl border border-border bg-card p-4">
+		<div className="rounded-xl border border-border bg-card p-4">
 			<div className="flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
 				<div className="relative max-w-md flex-1">
 					<IconSearch className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral" />

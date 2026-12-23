@@ -3,4 +3,5 @@ export const ROUTES = {
 	TRANSACTIONS: "/transactions",
 	BUDGETS: "/budgets",
 	SETTINGS: "/settings",
+	WALLETS: "/wallets",
 } as const;

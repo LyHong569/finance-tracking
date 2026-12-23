@@ -104,7 +104,7 @@ export const DashboardLayout: React.FC<React.PropsWithChildren> = ({
 
 				<SidebarInset>
 					<DashboardHeader />
-					<div className="flex-1 overflow-y-auto bg-neutral-50 p-4 md:p-6">
+					<div className="flex-1 overflow-y-auto bg-background p-4 md:p-6">
 						<div className="mx-auto w-full">{children}</div>
 					</div>
 				</SidebarInset>

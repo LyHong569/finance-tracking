@@ -42,6 +42,7 @@ body {
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -60,6 +61,50 @@ body {
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+
+  /* RielFlow Semantic & Surface Tokens */
+  --color-success: var(--success);
+  --color-on-success: var(--on-success);
+  --color-success-container: var(--success-container);
+  --color-on-success-container: var(--on-success-container);
+  --color-warning: var(--warning);
+  --color-on-warning: var(--on-warning);
+  --color-warning-container: var(--warning-container);
+  --color-on-warning-container: var(--on-warning-container);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-on-secondary: var(--on-secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-on-tertiary: var(--on-tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+
+  --color-on-background: var(--on-background);
+  --color-surface: var(--surface);
+  --color-on-surface: var(--on-surface);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-surface-variant: var(--surface-variant);
+  --color-on-surface-variant: var(--on-surface-variant);
+
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+  --color-inverse-primary: var(--inverse-primary);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -70,80 +115,168 @@ body {
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #059669;
-  --primary-foreground: #ffffff;
-  --secondary: #0F172A;
-  --secondary-foreground: #ffffff;
-  --tertiary: #10B981;
-  --tertiary-foreground: #ffffff;
-  --neutral: #64748B;
-  --neutral-foreground: #ffffff;
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  /* Core shadcn / Tailwind tokens (RielFlow Light) */
+  --background: #F7FAF8;
+  --foreground: #171D19;
+  --card: #FFFFFF;
+  --card-foreground: #171D19;
+  --popover: #FFFFFF;
+  --popover-foreground: #171D19;
+  --primary: #006948;
+  --primary-foreground: #FFFFFF;
+  --secondary: #3E6753;
+  --secondary-foreground: #FFFFFF;
+  --tertiary: #9B3E3B;
+  --tertiary-foreground: #FFFFFF;
+  --neutral: #47554D;
+  --neutral-foreground: #FFFFFF;
+  --muted: #F1F6F3;
+  --muted-foreground: #47554D;
+  --accent: #E6F4EE;
+  --accent-foreground: #004D34;
+  --destructive: #BA1A1A;
+  --destructive-foreground: #FFFFFF;
+  --border: #DCE4DF;
+  --input: #DCE4DF;
+  --ring: #006948;
+  --chart-1: #006948;
+  --chart-2: #3E6753;
+  --chart-3: #9B3E3B;
+  --chart-4: #B45309;
+  --chart-5: #6D7A72;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: #059669;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #171D19;
+  --sidebar-primary: #006948;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #E6F4EE;
+  --sidebar-accent-foreground: #004D34;
+  --sidebar-border: #DCE4DF;
+  --sidebar-ring: #006948;
+
+  /* RielFlow Status Tokens */
+  --success: #006948;
+  --on-success: #FFFFFF;
+  --success-container: #D1FAE5;
+  --on-success-container: #064E3B;
+  --warning: #B45309;
+  --on-warning: #FFFFFF;
+  --warning-container: #FEF3C7;
+  --on-warning-container: #78350F;
+  --error: #BA1A1A;
+  --on-error: #FFFFFF;
+  --error-container: #FEE2E2;
+  --on-error-container: #7F1D1D;
+
+  /* RielFlow Light Palette Tokens */
+  --on-primary: #FFFFFF;
+  --primary-container: #E6F4EE;
+  --on-primary-container: #004D34;
+  --on-secondary: #FFFFFF;
+  --secondary-container: #C0EDD3;
+  --on-secondary-container: #183D2C;
+  --on-tertiary: #FFFFFF;
+  --tertiary-container: #FFE8E6;
+  --on-tertiary-container: #6B1D1B;
+  --on-background: #171D19;
+  --surface: #F7FAF8;
+  --surface-dim: #E2E8E4;
+  --surface-bright: #FFFFFF;
+  --surface-container-lowest: #FFFFFF;
+  --surface-container-low: #F1F6F3;
+  --surface-container: #E9EFE9;
+  --surface-container-high: #E2E8E3;
+  --surface-container-highest: #D8E0DA;
+  --on-surface: #171D19;
+  --surface-variant: #E6EDE8;
+  --on-surface-variant: #47554D;
+  --outline: #6D7A72;
+  --outline-variant: #DCE4DF;
+  --inverse-surface: #2C322E;
+  --inverse-on-surface: #ECF2EC;
+  --inverse-primary: #68DBA9;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: #10B981;
-  --primary-foreground: #0F172A;
-  --secondary: #1E293B;
-  --secondary-foreground: #F8FAFC;
-  --tertiary: #059669;
-  --tertiary-foreground: #ffffff;
-  --neutral: #94A3B8;
-  --neutral-foreground: #0F172A;
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: #10B981;
-  --sidebar-primary-foreground: #0F172A;
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Core shadcn / Tailwind tokens (RielFlow Dark) */
+  --background: #0F1511;
+  --foreground: #DEE4DE;
+  --card: #171D19;
+  --card-foreground: #DEE4DE;
+  --popover: #1B211D;
+  --popover-foreground: #DEE4DE;
+  --primary: #68DBA9;
+  --primary-foreground: #003825;
+  --secondary: #A4D0B8;
+  --secondary-foreground: #0C3726;
+  --tertiary: #FFB3AE;
+  --tertiary-foreground: #601214;
+  --neutral: #BCCAC0;
+  --neutral-foreground: #0F1511;
+  --muted: #1B211D;
+  --muted-foreground: #BCCAC0;
+  --accent: #005137;
+  --accent-foreground: #BEFFDC;
+  --destructive: #FFB4AB;
+  --destructive-foreground: #690005;
+  --border: #3D4A42;
+  --input: #3D4A42;
+  --ring: #68DBA9;
+  --chart-1: #68DBA9;
+  --chart-2: #A4D0B8;
+  --chart-3: #FFB3AE;
+  --chart-4: #FEF3C7;
+  --chart-5: #87948B;
+  --sidebar: #171D19;
+  --sidebar-foreground: #DEE4DE;
+  --sidebar-primary: #68DBA9;
+  --sidebar-primary-foreground: #003825;
+  --sidebar-accent: #005137;
+  --sidebar-accent-foreground: #BEFFDC;
+  --sidebar-border: #3D4A42;
+  --sidebar-ring: #68DBA9;
+
+  /* RielFlow Status Tokens */
+  --success: #68DBA9;
+  --on-success: #003825;
+  --success-container: #005137;
+  --on-success-container: #BEFFDC;
+  --warning: #FEF3C7;
+  --on-warning: #78350F;
+  --warning-container: #78350F;
+  --on-warning-container: #FEF3C7;
+  --error: #FFB4AB;
+  --on-error: #690005;
+  --error-container: #93000A;
+  --on-error-container: #FFDAD6;
+
+  /* RielFlow Dark Palette Tokens */
+  --on-primary: #003825;
+  --primary-container: #005137;
+  --on-primary-container: #BEFFDC;
+  --on-secondary: #0C3726;
+  --secondary-container: #28513E;
+  --on-secondary-container: #C0EDD3;
+  --on-tertiary: #601214;
+  --tertiary-container: #7F2928;
+  --on-tertiary-container: #FFDAD7;
+  --on-background: #DEE4DE;
+  --surface: #0F1511;
+  --surface-dim: #0F1511;
+  --surface-bright: #343B37;
+  --surface-container-lowest: #0A0F0C;
+  --surface-container-low: #171D19;
+  --surface-container: #1B211D;
+  --surface-container-high: #252B28;
+  --surface-container-highest: #303632;
+  --on-surface: #DEE4DE;
+  --surface-variant: #3D4A42;
+  --on-surface-variant: #BCCAC0;
+  --outline: #87948B;
+  --outline-variant: #3D4A42;
+  --inverse-surface: #DEE4DE;
+  --inverse-on-surface: #2C322E;
+  --inverse-primary: #006C4A;
 }
 
 @layer base {
@@ -155,6 +288,24 @@ body {
   }
   html {
     @apply font-sans;
+  }
+  h1, h2, h3, h4, h5 {
+    @apply font-heading text-foreground;
+  }
+  h1 {
+    @apply text-3xl md:text-4xl font-bold tracking-tight;
+  }
+  h2 {
+    @apply text-2xl font-bold tracking-tight;
+  }
+  h3 {
+    @apply text-xl font-semibold tracking-tight;
+  }
+  h4 {
+    @apply text-lg font-semibold;
+  }
+  h5 {
+    @apply text-base font-semibold;
   }
 }
 

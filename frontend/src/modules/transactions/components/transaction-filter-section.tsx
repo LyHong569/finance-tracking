@@ -1,5 +1,6 @@
 import { IconFilter, IconSearch, IconX } from "@tabler/icons-react";
 import { cn } from "cn";
+import type React from "react";
 
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -16,13 +17,13 @@ interface Props {
 	searchQuery: string;
 	onSearchChange: (value: string) => void;
 	categories: string[];
-	selectedCategory: string;
-	onCategoryChange: (value: string) => void;
+	selectedCategory: string | null;
+	onCategoryChange: (value: string | null) => void;
 	wallets: string[];
-	selectedWallet: string;
-	onWalletChange: (value: string) => void;
-	selectedType: "ALL" | "income" | "expense" | "transfer";
-	onTypeChange: (value: "ALL" | "income" | "expense" | "transfer") => void;
+	selectedWallet: string | null;
+	onWalletChange: (value: string | null) => void;
+	selectedType: TransactionType;
+	onTypeChange: (value: TransactionType) => void;
 	hasActiveFilters: boolean;
 	onReset: () => void;
 }
@@ -52,7 +53,7 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 						placeholder="Search by note, category, or ID..."
 						value={searchQuery}
 						onChange={(e) => onSearchChange(e.target.value)}
-						className="h-9 bg-background pl-9"
+						className="bg-background pl-9"
 					/>
 					{searchQuery && (
 						<button
@@ -67,13 +68,15 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 
 				<div className="flex flex-wrap items-center gap-2.5">
 					<Select
-						value={selectedCategory}
-						onValueChange={(val) => onCategoryChange(val as string)}
+						value={selectedCategory ?? "ALL"}
+						onValueChange={(val) =>
+							onCategoryChange(val === "ALL" ? null : (val as string))
+						}
 					>
 						<SelectTrigger className="min-w-37.5 bg-background">
 							<SelectValue placeholder="All Categories" />
 						</SelectTrigger>
-						<SelectContent alignItemWithTrigger={false}>
+						<SelectContent>
 							{categories.map((cat) => (
 								<SelectItem key={cat} value={cat}>
 									{cat === "ALL" ? "All Categories" : cat}
@@ -83,13 +86,15 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 					</Select>
 
 					<Select
-						value={selectedWallet}
-						onValueChange={(val) => onWalletChange(val as string)}
+						value={selectedWallet ?? "ALL"}
+						onValueChange={(val) =>
+							onWalletChange(val === "ALL" ? null : (val as string))
+						}
 					>
 						<SelectTrigger className="min-w-35 bg-background">
 							<SelectValue placeholder="All Wallets" />
 						</SelectTrigger>
-						<SelectContent alignItemWithTrigger={false}>
+						<SelectContent>
 							{wallets.map((wallet) => (
 								<SelectItem key={wallet} value={wallet}>
 									{wallet === "ALL" ? "All Wallets" : wallet}
@@ -99,7 +104,7 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 					</Select>
 
 					<ButtonGroup className="h-9">
-						{(["ALL", "income", "expense", "transfer"] as const).map((type) => (
+						{(["all", "income", "expense"] as const).map((type) => (
 							<Button
 								key={type}
 								type="button"
@@ -113,7 +118,7 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 										: "bg-background text-neutral hover:text-foreground",
 								)}
 							>
-								{type === "ALL" ? "All Types" : type}
+								{type === "all" ? "All Types" : type}
 							</Button>
 						))}
 					</ButtonGroup>

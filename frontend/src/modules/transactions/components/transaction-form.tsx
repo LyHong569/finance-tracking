@@ -1,12 +1,9 @@
-import {
-	IconCalendar,
-	IconCurrencyDollar,
-	IconNotes,
-	IconWallet,
-} from "@tabler/icons-react";
+import { IconCurrencyDollar, IconNotes, IconWallet } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import type React from "react";
 
+import { FieldErrorMessage } from "@/components/atoms/field-error-message";
+import { DatePicker } from "@/components/molecules/date-picker";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Input } from "@/components/ui/input";
@@ -24,31 +21,12 @@ import {
 import { useTransactionCreateForm } from "@/modules/transactions/hooks/use-transaction-create-form";
 import type { Transaction } from "@/modules/transactions/interface";
 
-interface TransactionFormProps {
+interface Props {
 	onSubmit: (data: Omit<Transaction, "id">) => void;
 	onCancel?: () => void;
 }
 
-const FieldErrorMessage = ({ error }: { error?: unknown }) => {
-	if (!error) return null;
-	const message =
-		typeof error === "string"
-			? error
-			: typeof error === "object" && error !== null && "message" in error
-				? String((error as { message?: unknown }).message)
-				: "Invalid value";
-
-	return (
-		<p className="mt-1 font-medium text-red-600 text-xs dark:text-red-400">
-			{message}
-		</p>
-	);
-};
-
-export const TransactionForm: React.FC<TransactionFormProps> = ({
-	onSubmit,
-	onCancel,
-}) => {
+export const TransactionForm: React.FC<Props> = ({ onSubmit, onCancel }) => {
 	const form = useTransactionCreateForm({
 		onSubmit: (values) => {
 			const selectedCategory =
@@ -58,13 +36,10 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 				WALLET_OPTIONS.find((w) => w.id === values.walletId) ??
 				WALLET_OPTIONS[0];
 
-			const dateTime = dayjs(`${values.date}T${values.time}:00`);
+			const dateTime = dayjs(values.date);
 			const formattedDate = dateTime.isValid()
 				? dateTime.format("MMM DD, YYYY")
 				: values.date;
-			const formattedTime = dateTime.isValid()
-				? dateTime.format("hh:mm A")
-				: values.time;
 
 			onSubmit({
 				category: selectedCategory.name,
@@ -74,7 +49,6 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 				walletId: selectedWallet.id,
 				walletType: selectedWallet.type,
 				date: formattedDate,
-				time: formattedTime,
 				amount: values.amount,
 				type: values.type,
 				note: values.note.trim() || `${selectedCategory.name} transaction`,
@@ -138,20 +112,6 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 								>
 									Income
 								</Button>
-								<Button
-									type="button"
-									variant={
-										field.state.value === "transfer" ? "default" : "outline"
-									}
-									onClick={() => field.handleChange("transfer")}
-									className={`h-9 flex-1 font-medium text-xs transition-colors ${
-										field.state.value === "transfer"
-											? "bg-secondary text-white hover:bg-secondary/90"
-											: "bg-background text-neutral hover:text-foreground"
-									}`}
-								>
-									Transfer
-								</Button>
 							</ButtonGroup>
 						</div>
 					)}
@@ -199,6 +159,53 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 					}}
 				</form.Field>
 
+				<form.Field name="categoryId">
+					{(field) => {
+						const hasError = field.state.meta.errors.length > 0;
+						return (
+							<div className="space-y-1.5">
+								<span className="block font-medium text-neutral text-xs uppercase tracking-wider">
+									Category
+								</span>
+								<Select
+									items={CATEGORY_OPTIONS.map((i) => ({
+										label: i.name,
+										value: i.id,
+									}))}
+									value={field.state.value}
+									onValueChange={(val) => {
+										if (val) field.handleChange(Number(val));
+									}}
+								>
+									<SelectTrigger
+										className={`w-full bg-background text-sm ${
+											hasError ? "border-red-500" : ""
+										}`}
+									>
+										<SelectValue placeholder="Select Category" />
+									</SelectTrigger>
+									<SelectContent className="max-h-60">
+										{CATEGORY_OPTIONS.map((cat) => {
+											const CatIcon = cat.icon;
+											return (
+												<SelectItem key={cat.id} value={String(cat.id)}>
+													<div className="flex items-center gap-2">
+														<CatIcon className="size-4 text-neutral" />
+														<span>{cat.name}</span>
+													</div>
+												</SelectItem>
+											);
+										})}
+									</SelectContent>
+								</Select>
+								{hasError && (
+									<FieldErrorMessage error={field.state.meta.errors[0]} />
+								)}
+							</div>
+						);
+					}}
+				</form.Field>
+
 				<form.Field name="walletId">
 					{(field) => {
 						const hasError = field.state.meta.errors.length > 0;
@@ -208,15 +215,17 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 									Payment Wallet / Account
 								</span>
 								<Select
-									value={
-										field.state.value !== null ? String(field.state.value) : ""
-									}
+									items={WALLET_OPTIONS.map((i) => ({
+										label: i.name,
+										value: i.id,
+									}))}
+									value={field.state.value}
 									onValueChange={(val) => {
 										if (val) field.handleChange(Number(val));
 									}}
 								>
 									<SelectTrigger
-										className={`h-10 w-full bg-background text-sm ${
+										className={`w-full bg-background text-sm ${
 											hasError ? "border-red-500" : ""
 										}`}
 									>
@@ -244,112 +253,6 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 					}}
 				</form.Field>
 
-				<form.Subscribe selector={(state) => state.values.type}>
-					{(type) => (
-						<>
-							{type === "transfer" ? (
-								<form.Field name="destinationWalletId">
-									{(field) => {
-										const hasError = field.state.meta.errors.length > 0;
-										return (
-											<div className="space-y-1.5">
-												<span className="block font-medium text-neutral text-xs uppercase tracking-wider">
-													Destination Wallet / Account
-												</span>
-												<Select
-													value={
-														field.state.value !== null
-															? String(field.state.value)
-															: ""
-													}
-													onValueChange={(val) => {
-														if (val) field.handleChange(Number(val));
-													}}
-												>
-													<SelectTrigger
-														className={`h-10 w-full bg-background text-sm ${
-															hasError ? "border-red-500" : ""
-														}`}
-													>
-														<SelectValue placeholder="Select Destination Wallet" />
-													</SelectTrigger>
-													<SelectContent>
-														{WALLET_OPTIONS.map((w) => (
-															<SelectItem key={w.id} value={String(w.id)}>
-																<div className="flex items-center gap-2">
-																	<IconWallet className="size-4 text-neutral" />
-																	<span>{w.name}</span>
-																	<span className="text-neutral text-xs">
-																		({w.type})
-																	</span>
-																</div>
-															</SelectItem>
-														))}
-													</SelectContent>
-												</Select>
-												{hasError && (
-													<FieldErrorMessage
-														error={field.state.meta.errors[0]}
-													/>
-												)}
-											</div>
-										);
-									}}
-								</form.Field>
-							) : (
-								<form.Field name="categoryId">
-									{(field) => {
-										const hasError = field.state.meta.errors.length > 0;
-										return (
-											<div className="space-y-1.5">
-												<span className="block font-medium text-neutral text-xs uppercase tracking-wider">
-													Category
-												</span>
-												<Select
-													value={
-														field.state.value !== null
-															? String(field.state.value)
-															: ""
-													}
-													onValueChange={(val) => {
-														if (val) field.handleChange(Number(val));
-													}}
-												>
-													<SelectTrigger
-														className={`h-10 w-full bg-background text-sm ${
-															hasError ? "border-red-500" : ""
-														}`}
-													>
-														<SelectValue placeholder="Select Category" />
-													</SelectTrigger>
-													<SelectContent className="max-h-60">
-														{CATEGORY_OPTIONS.map((cat) => {
-															const CatIcon = cat.icon;
-															return (
-																<SelectItem key={cat.id} value={String(cat.id)}>
-																	<div className="flex items-center gap-2">
-																		<CatIcon className="size-4 text-neutral" />
-																		<span>{cat.name}</span>
-																	</div>
-																</SelectItem>
-															);
-														})}
-													</SelectContent>
-												</Select>
-												{hasError && (
-													<FieldErrorMessage
-														error={field.state.meta.errors[0]}
-													/>
-												)}
-											</div>
-										);
-									}}
-								</form.Field>
-							)}
-						</>
-					)}
-				</form.Subscribe>
-
 				<form.Field name="date">
 					{(field) => {
 						const hasError = field.state.meta.errors.length > 0;
@@ -361,21 +264,11 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 								>
 									Date
 								</label>
-								<div className="relative">
-									<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5">
-										<IconCalendar className="size-4 text-neutral" />
-									</div>
-									<Input
-										id="tx-date"
-										type="date"
-										value={field.state.value}
-										onChange={(e) => field.handleChange(e.target.value)}
-										onBlur={field.handleBlur}
-										className={`h-10 bg-background pl-8 text-xs ${
-											hasError ? "border-red-500" : ""
-										}`}
-									/>
-								</div>
+								<DatePicker
+									value={field.state.value}
+									onValueChange={(val) => field.handleChange(val)}
+									hasError={hasError}
+								/>
 								{hasError && (
 									<FieldErrorMessage error={field.state.meta.errors[0]} />
 								)}
@@ -404,7 +297,7 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 									value={field.state.value}
 									onChange={(e) => field.handleChange(e.target.value)}
 									onBlur={field.handleBlur}
-									className="h-10 bg-background pl-9 text-sm"
+									className="bg-background pl-9 text-sm"
 								/>
 							</div>
 						</div>
@@ -412,7 +305,6 @@ export const TransactionForm: React.FC<TransactionFormProps> = ({
 				</form.Field>
 			</div>
 
-			{/* Form Footer Action Buttons */}
 			<div className="flex items-center justify-end gap-2 border-border border-t bg-neutral-50/50 p-4 dark:bg-neutral-900/50">
 				{onCancel && (
 					<Button

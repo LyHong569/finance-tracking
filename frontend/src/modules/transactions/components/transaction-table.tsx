@@ -95,9 +95,6 @@ export const TransactionTable: React.FC<Props> = ({
 										<span className="font-medium text-foreground text-sm leading-tight">
 											{tx.date}
 										</span>
-										<span className="mt-0.5 text-neutral text-xs">
-											{tx.time}
-										</span>
 									</div>
 								</TableCell>
 

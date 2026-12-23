@@ -1,7 +1,8 @@
 import {
 	IconLayoutDashboard,
+	IconPigMoney,
 	IconReceipt2,
-	IconStack2,
+	IconSettings,
 	IconWallet,
 } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
@@ -37,13 +38,11 @@ interface NavItem {
 const mainNavItems: NavItem[] = [
 	{ label: "Overview", to: ROUTES.OVERVIEW, icon: IconLayoutDashboard },
 	{ label: "Transactions", to: ROUTES.TRANSACTIONS, icon: IconReceipt2 },
-	// { label: "Budgets", to: ROUTES.BUDGETS, icon: IconPigMoney },
+	{ label: "Budgets", to: ROUTES.BUDGETS, icon: IconPigMoney },
 ];
 
-const manageNavItems: NavItem[] = [
-	{ label: "Categories", to: ROUTES.CATEGORIES, icon: IconStack2 },
-	// { label: "Wallets", to: ROUTES.WALLETS, icon: IconWallet },
-	// { label: "Exchange Rates", to: ROUTES.EXCHANGE_RATES, icon: IconPercentage },
+const generalNavItems: NavItem[] = [
+	{ label: "Settings", to: ROUTES.SETTINGS, icon: IconSettings },
 ];
 
 export const DashboardLayout: React.FC<React.PropsWithChildren> = ({
@@ -88,11 +87,11 @@ export const DashboardLayout: React.FC<React.PropsWithChildren> = ({
 
 						<SidebarGroup className="group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:p-1">
 							<SidebarGroupLabel className="font-semibold text-neutral/70 text-xs uppercase tracking-wider group-data-[collapsible=icon]:hidden">
-								Manage
+								General
 							</SidebarGroupLabel>
 							<SidebarGroupContent>
 								<SidebarMenu className="gap-1 group-data-[collapsible=icon]:items-center">
-									{manageNavItems.map((item) => (
+									{generalNavItems.map((item) => (
 										<MenuItem key={item.to} item={item} />
 									))}
 								</SidebarMenu>

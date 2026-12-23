@@ -22,8 +22,7 @@ export interface Transaction {
 	walletId?: number;
 	walletType: string;
 	date: string;
-	time: string;
 	amount: number;
-	type: "income" | "expense" | "transfer";
+	type: "income" | "expense";
 	note: string;
 }

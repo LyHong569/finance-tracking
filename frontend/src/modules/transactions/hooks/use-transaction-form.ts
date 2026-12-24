@@ -1,5 +1,6 @@
-import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
+
+import { useAppForm } from "@/lib/form";
 
 export const transactionFormSchema = z.object({
 	type: z.enum(["income", "expense"]),
@@ -37,16 +38,16 @@ export const DEFAULT_TRANSACTION_FORM_VALUES: TransactionFormInput = {
 	note: "",
 };
 
-export interface UseTransactionCreateFormProps {
+export interface IUseTransactionFormProps {
 	defaultValues?: Partial<TransactionFormInput>;
 	onSubmit: (values: TransactionFormOutput) => void | Promise<void>;
 }
 
-export const useTransactionCreateForm = ({
+export const useTransactionForm = ({
 	defaultValues,
 	onSubmit,
-}: UseTransactionCreateFormProps) => {
-	return useForm({
+}: IUseTransactionFormProps) => {
+	return useAppForm({
 		defaultValues: {
 			...DEFAULT_TRANSACTION_FORM_VALUES,
 			...defaultValues,

@@ -5,6 +5,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import "../styles.css";
 
 import { DashboardLayout } from "@/components/molecules/dashboard-layout";
+import { Toaster } from "@/components/ui/sonner";
 
 export const Route = createRootRoute({
 	component: RootComponent,
@@ -25,6 +26,7 @@ function RootComponent() {
 					},
 				]}
 			/>
+			<Toaster />
 		</DashboardLayout>
 	);
 }

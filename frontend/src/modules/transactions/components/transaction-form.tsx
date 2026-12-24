@@ -1,12 +1,9 @@
 import { IconCurrencyDollar, IconNotes, IconWallet } from "@tabler/icons-react";
-import dayjs from "dayjs";
+import { cn } from "cn";
 import type React from "react";
 
-import { FieldErrorMessage } from "@/components/atoms/field-error-message";
-import { DatePicker } from "@/components/molecules/date-picker";
+import { FormField } from "@/components/molecules/form/form-field";
 import { Button } from "@/components/ui/button";
-import { ButtonGroup } from "@/components/ui/button-group";
-import { Input } from "@/components/ui/input";
 import {
 	Select,
 	SelectContent,
@@ -18,40 +15,37 @@ import {
 	CATEGORY_OPTIONS,
 	WALLET_OPTIONS,
 } from "@/modules/transactions/constants";
-import { useTransactionCreateForm } from "@/modules/transactions/hooks/use-transaction-create-form";
-import type { Transaction } from "@/modules/transactions/interface";
+import {
+	type TransactionFormInput,
+	type TransactionFormOutput,
+	useTransactionForm,
+} from "@/modules/transactions/hooks/use-transaction-form";
+
+const TRANSACTION_FORM_TYPE_OPTIONS = [
+	{ value: "expense", label: "Expense" },
+	{ value: "income", label: "Income" },
+	{ value: "transfer", label: "Transfer" },
+] as const;
 
 interface Props {
-	onSubmit: (data: Omit<Transaction, "id">) => void;
+	defaultValues?: Partial<TransactionFormInput>;
+	submitLabel?: string;
+	onSubmit: (data: TransactionFormOutput) => void | Promise<void>;
 	onCancel?: () => void;
 }
 
-export const TransactionForm: React.FC<Props> = ({ onSubmit, onCancel }) => {
-	const form = useTransactionCreateForm({
-		onSubmit: (values) => {
-			const selectedCategory =
-				CATEGORY_OPTIONS.find((c) => c.id === values.categoryId) ??
-				CATEGORY_OPTIONS[0];
-			const selectedWallet =
-				WALLET_OPTIONS.find((w) => w.id === values.walletId) ??
-				WALLET_OPTIONS[0];
-
-			const dateTime = dayjs(values.date);
-			const formattedDate = dateTime.isValid()
-				? dateTime.format("MMM DD, YYYY")
-				: values.date;
-
-			onSubmit({
-				category: selectedCategory.name,
-				categoryId: selectedCategory.id,
-				icon: selectedCategory.icon,
-				wallet: selectedWallet.name,
-				walletId: selectedWallet.id,
-				walletType: selectedWallet.type,
-				date: formattedDate,
-				amount: values.amount,
-				type: values.type,
-				note: values.note.trim() || `${selectedCategory.name} transaction`,
+export const TransactionForm: React.FC<Props> = ({
+	defaultValues,
+	submitLabel = "Save Transaction",
+	onSubmit,
+	onCancel,
+}) => {
+	const form = useTransactionForm({
+		defaultValues,
+		onSubmit: async (values) => {
+			await onSubmit({
+				...values,
+				note: values.note.trim(),
 			});
 		},
 	});
@@ -77,96 +71,30 @@ export const TransactionForm: React.FC<Props> = ({ onSubmit, onCancel }) => {
 					}}
 				</form.Subscribe>
 
-				<form.Field name="type">
+				<form.AppField name="type">
 					{(field) => (
-						<div className="space-y-1.5">
-							<span className="block font-medium text-neutral text-xs uppercase tracking-wider">
-								Transaction Type
-							</span>
-							<ButtonGroup className="w-full">
-								<Button
-									type="button"
-									variant={
-										field.state.value === "expense" ? "default" : "outline"
-									}
-									onClick={() => field.handleChange("expense")}
-									className={`h-9 flex-1 font-medium text-xs transition-colors ${
-										field.state.value === "expense"
-											? "bg-secondary text-white hover:bg-secondary/90"
-											: "bg-background text-neutral hover:text-foreground"
-									}`}
-								>
-									Expense
-								</Button>
-								<Button
-									type="button"
-									variant={
-										field.state.value === "income" ? "default" : "outline"
-									}
-									onClick={() => field.handleChange("income")}
-									className={`h-9 flex-1 font-medium text-xs transition-colors ${
-										field.state.value === "income"
-											? "bg-secondary text-white hover:bg-secondary/90"
-											: "bg-background text-neutral hover:text-foreground"
-									}`}
-								>
-									Income
-								</Button>
-							</ButtonGroup>
-						</div>
+						<field.ButtonGroupField
+							label="Transaction Type"
+							options={TRANSACTION_FORM_TYPE_OPTIONS}
+						/>
 					)}
-				</form.Field>
+				</form.AppField>
 
-				<form.Field name="amount">
-					{(field) => {
-						const hasError = field.state.meta.errors.length > 0;
-						return (
-							<div className="space-y-1.5">
-								<label
-									htmlFor="tx-amount"
-									className="block font-medium text-neutral text-xs uppercase tracking-wider"
-								>
-									Amount
-								</label>
-								<div className="relative">
-									<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-										<IconCurrencyDollar className="size-5 text-neutral" />
-									</div>
-									<Input
-										id="tx-amount"
-										type="number"
-										step="0.01"
-										min="0"
-										placeholder="0.00"
-										value={field.state.value ?? ""}
-										onChange={(e) => {
-											const val = e.target.value;
-											field.handleChange(
-												val === "" ? null : Number.parseFloat(val) || 0,
-											);
-										}}
-										onBlur={field.handleBlur}
-										className={`h-11 bg-background pl-9 font-semibold text-foreground text-lg focus:ring-1 focus:ring-primary ${
-											hasError ? "border-red-500 focus:ring-red-500" : ""
-										}`}
-									/>
-								</div>
-								{hasError && (
-									<FieldErrorMessage error={field.state.meta.errors[0]} />
-								)}
-							</div>
-						);
-					}}
-				</form.Field>
+				<form.AppField name="amount">
+					{(field) => (
+						<field.NumberField
+							label="Amount"
+							icon={IconCurrencyDollar}
+							inputClassName="h-11 font-semibold text-foreground text-lg focus:ring-1 focus:ring-primary"
+						/>
+					)}
+				</form.AppField>
 
 				<form.Field name="categoryId">
 					{(field) => {
-						const hasError = field.state.meta.errors.length > 0;
+						const error = field.state.meta.errors[0];
 						return (
-							<div className="space-y-1.5">
-								<span className="block font-medium text-neutral text-xs uppercase tracking-wider">
-									Category
-								</span>
+							<FormField label="Category" error={error}>
 								<Select
 									items={CATEGORY_OPTIONS.map((i) => ({
 										label: i.name,
@@ -178,9 +106,10 @@ export const TransactionForm: React.FC<Props> = ({ onSubmit, onCancel }) => {
 									}}
 								>
 									<SelectTrigger
-										className={`w-full bg-background text-sm ${
-											hasError ? "border-red-500" : ""
-										}`}
+										className={cn(
+											"w-full bg-background text-sm",
+											Boolean(error) && "border-destructive",
+										)}
 									>
 										<SelectValue placeholder="Select Category" />
 									</SelectTrigger>
@@ -198,22 +127,16 @@ export const TransactionForm: React.FC<Props> = ({ onSubmit, onCancel }) => {
 										})}
 									</SelectContent>
 								</Select>
-								{hasError && (
-									<FieldErrorMessage error={field.state.meta.errors[0]} />
-								)}
-							</div>
+							</FormField>
 						);
 					}}
 				</form.Field>
 
 				<form.Field name="walletId">
 					{(field) => {
-						const hasError = field.state.meta.errors.length > 0;
+						const error = field.state.meta.errors[0];
 						return (
-							<div className="space-y-1.5">
-								<span className="block font-medium text-neutral text-xs uppercase tracking-wider">
-									Payment Wallet / Account
-								</span>
+							<FormField label="Payment Wallet / Account" error={error}>
 								<Select
 									items={WALLET_OPTIONS.map((i) => ({
 										label: i.name,
@@ -225,9 +148,10 @@ export const TransactionForm: React.FC<Props> = ({ onSubmit, onCancel }) => {
 									}}
 								>
 									<SelectTrigger
-										className={`w-full bg-background text-sm ${
-											hasError ? "border-red-500" : ""
-										}`}
+										className={cn(
+											"w-full bg-background text-sm",
+											Boolean(error) && "border-destructive",
+										)}
 									>
 										<SelectValue placeholder="Select Wallet" />
 									</SelectTrigger>
@@ -245,64 +169,24 @@ export const TransactionForm: React.FC<Props> = ({ onSubmit, onCancel }) => {
 										))}
 									</SelectContent>
 								</Select>
-								{hasError && (
-									<FieldErrorMessage error={field.state.meta.errors[0]} />
-								)}
-							</div>
+							</FormField>
 						);
 					}}
 				</form.Field>
 
-				<form.Field name="date">
-					{(field) => {
-						const hasError = field.state.meta.errors.length > 0;
-						return (
-							<div className="space-y-1.5">
-								<label
-									htmlFor="tx-date"
-									className="block font-medium text-neutral text-xs uppercase tracking-wider"
-								>
-									Date
-								</label>
-								<DatePicker
-									value={field.state.value}
-									onValueChange={(val) => field.handleChange(val)}
-									hasError={hasError}
-								/>
-								{hasError && (
-									<FieldErrorMessage error={field.state.meta.errors[0]} />
-								)}
-							</div>
-						);
-					}}
-				</form.Field>
+				<form.AppField name="date">
+					{(field) => <field.DateField label="Date" />}
+				</form.AppField>
 
-				<form.Field name="note">
+				<form.AppField name="note">
 					{(field) => (
-						<div className="space-y-1.5">
-							<label
-								htmlFor="tx-note"
-								className="block font-medium text-neutral text-xs uppercase tracking-wider"
-							>
-								Description / Note
-							</label>
-							<div className="relative">
-								<div className="pointer-events-none absolute top-3 left-3">
-									<IconNotes className="size-4 text-neutral" />
-								</div>
-								<Input
-									id="tx-note"
-									type="text"
-									placeholder="e.g. Grocery shopping at Whole Foods"
-									value={field.state.value}
-									onChange={(e) => field.handleChange(e.target.value)}
-									onBlur={field.handleBlur}
-									className="bg-background pl-9 text-sm"
-								/>
-							</div>
-						</div>
+						<field.TextField
+							label="Description / Note"
+							icon={IconNotes}
+							placeholder="e.g. Grocery shopping at Whole Foods"
+						/>
 					)}
-				</form.Field>
+				</form.AppField>
 			</div>
 
 			<div className="flex items-center justify-end gap-2 border-border border-t bg-neutral-50/50 p-4 dark:bg-neutral-900/50">
@@ -317,18 +201,9 @@ export const TransactionForm: React.FC<Props> = ({ onSubmit, onCancel }) => {
 						Cancel
 					</Button>
 				)}
-				<form.Subscribe selector={(state) => [state.isSubmitting]}>
-					{([isSubmitting]) => (
-						<Button
-							type="submit"
-							size="sm"
-							disabled={isSubmitting}
-							className="h-9 bg-primary px-5 text-white text-xs shadow-primary/20 shadow-sm hover:bg-primary/90 disabled:opacity-60"
-						>
-							{isSubmitting ? "Saving..." : "Save Transaction"}
-						</Button>
-					)}
-				</form.Subscribe>
+				<form.AppForm>
+					<form.SubmitButton label={submitLabel} />
+				</form.AppForm>
 			</div>
 		</form>
 	);

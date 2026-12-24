@@ -1,5 +1,10 @@
 import type React from "react";
 
+import type { TRANSACTION_TYPES } from "@/configs/data";
+
+export type ITransactionType = (typeof TRANSACTION_TYPES)[number];
+export type ITransactionTypeFilter = "all" | ITransactionType;
+
 export interface CategoryOption {
 	id: number;
 	name: string;

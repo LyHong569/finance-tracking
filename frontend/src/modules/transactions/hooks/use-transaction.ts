@@ -1,10 +1,43 @@
+import dayjs from "dayjs";
 import { useCallback, useMemo, useState } from "react";
 
-import { TRANSACTIONS_DATA } from "@/configs/data";
-
-import type { Transaction } from "../interface";
+import {
+	CATEGORY_OPTIONS,
+	TRANSACTIONS_DATA,
+	WALLET_OPTIONS,
+} from "../constants";
+import type { ITransactionTypeFilter, Transaction } from "../interface";
+import type { TransactionFormOutput } from "./use-transaction-form";
 
 const DEFAULT_ITEMS_PER_PAGE = 5;
+
+const buildTransactionFromForm = (
+	values: TransactionFormOutput,
+): Omit<Transaction, "id"> => {
+	const selectedCategory =
+		CATEGORY_OPTIONS.find((c) => c.id === values.categoryId) ??
+		CATEGORY_OPTIONS[0];
+	const selectedWallet =
+		WALLET_OPTIONS.find((w) => w.id === values.walletId) ?? WALLET_OPTIONS[0];
+
+	const parsedDate = dayjs(values.date);
+	const formattedDate = parsedDate.isValid()
+		? parsedDate.format("MMM DD, YYYY")
+		: values.date;
+
+	return {
+		category: selectedCategory.name,
+		categoryId: selectedCategory.id,
+		icon: selectedCategory.icon,
+		wallet: selectedWallet.name,
+		walletId: selectedWallet.id,
+		walletType: selectedWallet.type,
+		date: formattedDate,
+		amount: values.amount,
+		type: values.type,
+		note: values.note || `${selectedCategory.name} transaction`,
+	};
+};
 
 interface Props {
 	initialData?: Transaction[];
@@ -21,7 +54,8 @@ export const useTransaction = (options: Props = {}) => {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 	const [selectedWallet, setSelectedWallet] = useState<string | null>(null);
-	const [selectedType, setSelectedType] = useState<TransactionType>("all");
+	const [selectedType, setSelectedType] =
+		useState<ITransactionTypeFilter>("all");
 	const [currentPage, setCurrentPage] = useState(1);
 
 	const resetFilters = useCallback(() => {
@@ -47,18 +81,28 @@ export const useTransaction = (options: Props = {}) => {
 		setCurrentPage(1);
 	}, []);
 
-	const handleTypeChange = useCallback((type: TransactionType) => {
+	const handleTypeChange = useCallback((type: ITransactionTypeFilter) => {
 		setSelectedType(type);
 		setCurrentPage(1);
 	}, []);
 
-	const createTransaction = useCallback((newTx: Omit<Transaction, "id">) => {
+	const createTransaction = useCallback((values: TransactionFormOutput) => {
 		const created: Transaction = {
 			id: `TX-${Math.floor(1000 + Math.random() * 9000)}`,
-			...newTx,
+			...buildTransactionFromForm(values),
 		};
 		setTransactions((prev) => [created, ...prev]);
 	}, []);
+
+	const updateTransaction = useCallback(
+		(id: string, values: TransactionFormOutput) => {
+			const updated = buildTransactionFromForm(values);
+			setTransactions((prev) =>
+				prev.map((tx) => (tx.id === id ? { id, ...updated } : tx)),
+			);
+		},
+		[],
+	);
 
 	const categories = useMemo(() => {
 		const unique = Array.from(new Set(transactions.map((t) => t.category)));
@@ -149,6 +193,7 @@ export const useTransaction = (options: Props = {}) => {
 		handleTypeChange,
 		resetFilters,
 		createTransaction,
+		updateTransaction,
 
 		categories,
 		wallets,

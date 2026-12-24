@@ -13,6 +13,9 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 
+import { TRANSACTION_TYPE_FILTERS } from "../constants";
+import type { ITransactionTypeFilter } from "../interface";
+
 interface Props {
 	searchQuery: string;
 	onSearchChange: (value: string) => void;
@@ -22,8 +25,8 @@ interface Props {
 	wallets: string[];
 	selectedWallet: string | null;
 	onWalletChange: (value: string | null) => void;
-	selectedType: TransactionType;
-	onTypeChange: (value: TransactionType) => void;
+	selectedType: ITransactionTypeFilter;
+	onTypeChange: (value: ITransactionTypeFilter) => void;
 	hasActiveFilters: boolean;
 	onReset: () => void;
 }
@@ -104,21 +107,21 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 					</Select>
 
 					<ButtonGroup className="h-9">
-						{(["all", "income", "expense"] as const).map((type) => (
+						{TRANSACTION_TYPE_FILTERS.map(({ value, label }) => (
 							<Button
-								key={type}
+								key={value}
 								type="button"
 								size="sm"
-								variant={selectedType === type ? "default" : "outline"}
-								onClick={() => onTypeChange(type)}
+								variant={selectedType === value ? "default" : "outline"}
+								onClick={() => onTypeChange(value)}
 								className={cn(
-									"h-9 px-3 text-xs capitalize transition-colors",
-									selectedType === type
+									"h-9 px-3 text-xs transition-colors",
+									selectedType === value
 										? "bg-secondary font-medium text-white hover:bg-secondary/90"
 										: "bg-background text-neutral hover:text-foreground",
 								)}
 							>
-								{type === "all" ? "All Types" : type}
+								{label}
 							</Button>
 						))}
 					</ButtonGroup>

@@ -2,7 +2,6 @@ import {
 	IconLayoutDashboard,
 	IconPigMoney,
 	IconReceipt2,
-	IconSettings,
 	IconWallet,
 } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";

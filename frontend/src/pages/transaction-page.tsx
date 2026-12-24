@@ -21,7 +21,7 @@ import {
 	TransactionTable,
 } from "@/modules/transactions/components/transaction-table";
 import { useTransaction } from "@/modules/transactions/hooks/use-transaction";
-import type { Transaction } from "@/modules/transactions/interface";
+import type { TransactionFormOutput } from "@/modules/transactions/hooks/use-transaction-form";
 
 export default function TransactionPage() {
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -50,8 +50,8 @@ export default function TransactionPage() {
 		createTransaction,
 	} = useTransaction();
 
-	const handleCreateTransaction = (newTx: Omit<Transaction, "id">) => {
-		createTransaction(newTx);
+	const handleCreateTransaction = (values: TransactionFormOutput) => {
+		createTransaction(values);
 		setIsDrawerOpen(false);
 	};
 
@@ -110,7 +110,7 @@ interface TransactionHeaderProps {
 	description?: string;
 	isDrawerOpen: boolean;
 	onDrawerOpenChange: (open: boolean) => void;
-	onCreateTransaction: (data: Omit<Transaction, "id">) => void;
+	onCreateTransaction: (data: TransactionFormOutput) => void;
 }
 
 const TransactionHeader: React.FC<TransactionHeaderProps> = ({

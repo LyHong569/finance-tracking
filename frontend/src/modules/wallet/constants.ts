@@ -9,7 +9,6 @@ import { CURRENCY_CODES, WALLET_TYPES } from "@/configs/data";
 
 import type {
 	IWalletItem,
-	IWalletStatus,
 	IWalletType,
 	IWalletTypeFilter,
 	IWalletTypeMeta,
@@ -63,14 +62,6 @@ export const CURRENCY_OPTIONS = CURRENCY_CODES.map((code) => ({
 	value: code,
 	label: code,
 }));
-
-export const WALLET_STATUS_FILTERS: {
-	value: IWalletStatus;
-	label: string;
-}[] = [
-	{ value: "active", label: "Active" },
-	{ value: "archived", label: "Archived" },
-];
 
 export const WALLETS: IWalletItem[] = [
 	{

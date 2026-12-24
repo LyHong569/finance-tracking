@@ -2,6 +2,7 @@ import {
 	IconLayoutDashboard,
 	IconPigMoney,
 	IconReceipt2,
+	IconStack2,
 	IconWallet,
 } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
@@ -42,6 +43,7 @@ const mainNavItems: NavItem[] = [
 
 const generalNavItems: NavItem[] = [
 	{ label: "Wallets", to: ROUTES.WALLETS, icon: IconWallet },
+	{ label: "Categories", to: ROUTES.CATEGORIES, icon: IconStack2 },
 ];
 
 export const DashboardLayout: React.FC<React.PropsWithChildren> = ({

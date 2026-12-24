@@ -1,10 +1,10 @@
 import type { TablerIcon } from "@tabler/icons-react";
 
-import type { WALLET_STATUSES, WALLET_TYPES } from "@/configs/data";
+import type { WALLET_TYPES } from "@/configs/data";
+import type { TRecordStatus } from "@/types/interface";
 
 export type IWalletType = (typeof WALLET_TYPES)[number];
 export type IWalletTypeFilter = "all" | IWalletType;
-export type IWalletStatus = (typeof WALLET_STATUSES)[number];
 
 export interface IWalletTypeMeta {
 	label: string;
@@ -21,5 +21,5 @@ export interface IWalletItem {
 	type: IWalletType;
 	currencyCode: string;
 	liveBalance: string;
-	status: IWalletStatus;
+	status: TRecordStatus;
 }

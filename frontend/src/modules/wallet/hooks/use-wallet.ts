@@ -1,12 +1,10 @@
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import type { TRecordStatus } from "@/types/interface";
+
 import { WALLETS } from "../constants";
-import type {
-	IWalletItem,
-	IWalletStatus,
-	IWalletTypeFilter,
-} from "../interface";
+import type { IWalletItem, IWalletTypeFilter } from "../interface";
 
 interface IUseWalletOptions {
 	initialData?: IWalletItem[];
@@ -17,11 +15,11 @@ export const useWallet = (options: IUseWalletOptions = {}) => {
 
 	const [wallets, setWallets] = useState<IWalletItem[]>(initialData);
 	const [selectedType, setSelectedType] = useState<IWalletTypeFilter>("all");
-	const [selectedStatus, setSelectedStatus] = useState<IWalletStatus>("active");
+	const [selectedStatus, setSelectedStatus] = useState<TRecordStatus>("active");
 
 	const statusCounts = useMemo(
 		() =>
-			wallets.reduce<Record<IWalletStatus, number>>(
+			wallets.reduce<Record<TRecordStatus, number>>(
 				(counts, wallet) => {
 					counts[wallet.status] += 1;
 					return counts;
@@ -42,7 +40,7 @@ export const useWallet = (options: IUseWalletOptions = {}) => {
 		[wallets, selectedType, selectedStatus],
 	);
 
-	const setWalletStatus = useCallback((id: string, status: IWalletStatus) => {
+	const setWalletStatus = useCallback((id: string, status: TRecordStatus) => {
 		setWallets((prev) =>
 			prev.map((wallet) => (wallet.id === id ? { ...wallet, status } : wallet)),
 		);
@@ -51,7 +49,7 @@ export const useWallet = (options: IUseWalletOptions = {}) => {
 	const toggleArchiveWallet = useCallback(
 		(wallet: IWalletItem) => {
 			const previousStatus = wallet.status;
-			const nextStatus: IWalletStatus =
+			const nextStatus: TRecordStatus =
 				previousStatus === "active" ? "archived" : "active";
 
 			setWalletStatus(wallet.id, nextStatus);

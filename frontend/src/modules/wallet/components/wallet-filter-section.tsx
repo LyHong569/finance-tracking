@@ -14,18 +14,20 @@ import {
 	DrawerTitle,
 	DrawerTrigger,
 } from "@/components/ui/drawer";
+import { RECORD_STATUS_FILTERS } from "@/configs/data";
 import { useIsMobile } from "@/hooks/use-mobile";
+import type { TRecordStatus } from "@/types/interface";
 
-import { WALLET_STATUS_FILTERS, WALLET_TYPE_FILTERS } from "../constants";
-import type { IWalletStatus, IWalletTypeFilter } from "../interface";
+import { WALLET_TYPE_FILTERS } from "../constants";
+import type { IWalletTypeFilter } from "../interface";
 import { WalletForm } from "./wallet-form";
 
 interface IWalletFilterSectionProps {
 	selectedType: IWalletTypeFilter;
 	onTypeChange: (type: IWalletTypeFilter) => void;
-	selectedStatus: IWalletStatus;
-	onStatusChange: (status: IWalletStatus) => void;
-	statusCounts: Record<IWalletStatus, number>;
+	selectedStatus: TRecordStatus;
+	onStatusChange: (status: TRecordStatus) => void;
+	statusCounts: Record<TRecordStatus, number>;
 	onAddWallet: () => void;
 }
 
@@ -74,7 +76,7 @@ export const WalletFilterSection: React.FC<IWalletFilterSectionProps> = (
 				</ButtonGroup>
 
 				<ButtonGroup className="h-9">
-					{WALLET_STATUS_FILTERS.map(({ value, label }) => {
+					{RECORD_STATUS_FILTERS.map(({ value, label }) => {
 						const isSelected = selectedStatus === value;
 						return (
 							<Button

@@ -6,4 +6,5 @@ export const ROUTES = {
 	WALLETS: "/wallets",
 	CATEGORIES: "/categories",
 	EXCHANGE_RATES: "/exchange-rates",
+	PROFILES: "/profiles",
 } as const;

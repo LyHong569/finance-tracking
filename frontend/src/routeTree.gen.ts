@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as BudgetsRouteImport } from './routes/budgets'
 import { Route as CategoriesRouteImport } from './routes/categories'
 import { Route as ExchangeRatesRouteImport } from './routes/exchange-rates'
+import { Route as ProfilesRouteImport } from './routes/profiles'
 import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as WalletsRouteImport } from './routes/wallets'
 
@@ -36,6 +37,11 @@ const ExchangeRatesRoute = ExchangeRatesRouteImport.update({
   path: '/exchange-rates',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfilesRoute = ProfilesRouteImport.update({
+  id: '/profiles',
+  path: '/profiles',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TransactionsRoute = TransactionsRouteImport.update({
   id: '/transactions',
   path: '/transactions',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
   '/exchange-rates': typeof ExchangeRatesRoute
+  '/profiles': typeof ProfilesRoute
   '/transactions': typeof TransactionsRoute
   '/wallets': typeof WalletsRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
   '/exchange-rates': typeof ExchangeRatesRoute
+  '/profiles': typeof ProfilesRoute
   '/transactions': typeof TransactionsRoute
   '/wallets': typeof WalletsRoute
 }
@@ -69,6 +77,7 @@ export interface FileRoutesById {
   '/budgets': typeof BudgetsRoute
   '/categories': typeof CategoriesRoute
   '/exchange-rates': typeof ExchangeRatesRoute
+  '/profiles': typeof ProfilesRoute
   '/transactions': typeof TransactionsRoute
   '/wallets': typeof WalletsRoute
 }
@@ -79,6 +88,7 @@ export interface FileRouteTypes {
     | '/budgets'
     | '/categories'
     | '/exchange-rates'
+    | '/profiles'
     | '/transactions'
     | '/wallets'
   fileRoutesByTo: FileRoutesByTo
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
     | '/budgets'
     | '/categories'
     | '/exchange-rates'
+    | '/profiles'
     | '/transactions'
     | '/wallets'
   id:
@@ -95,6 +106,7 @@ export interface FileRouteTypes {
     | '/budgets'
     | '/categories'
     | '/exchange-rates'
+    | '/profiles'
     | '/transactions'
     | '/wallets'
   fileRoutesById: FileRoutesById
@@ -104,6 +116,7 @@ export interface RootRouteChildren {
   BudgetsRoute: typeof BudgetsRoute
   CategoriesRoute: typeof CategoriesRoute
   ExchangeRatesRoute: typeof ExchangeRatesRoute
+  ProfilesRoute: typeof ProfilesRoute
   TransactionsRoute: typeof TransactionsRoute
   WalletsRoute: typeof WalletsRoute
 }
@@ -138,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExchangeRatesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profiles': {
+      id: '/profiles'
+      path: '/profiles'
+      fullPath: '/profiles'
+      preLoaderRoute: typeof ProfilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/transactions': {
       id: '/transactions'
       path: '/transactions'
@@ -160,6 +180,7 @@ const rootRouteChildren: RootRouteChildren = {
   BudgetsRoute: BudgetsRoute,
   CategoriesRoute: CategoriesRoute,
   ExchangeRatesRoute: ExchangeRatesRoute,
+  ProfilesRoute: ProfilesRoute,
   TransactionsRoute: TransactionsRoute,
   WalletsRoute: WalletsRoute,
 }

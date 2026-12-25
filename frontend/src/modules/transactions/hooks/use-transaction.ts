@@ -201,6 +201,7 @@ export const useTransaction = (options: Props = {}) => {
 		paginatedData,
 		totalIncome,
 		totalExpense,
+		netCashFlow: totalIncome - totalExpense,
 		totalPages,
 		hasActiveFilters,
 	};

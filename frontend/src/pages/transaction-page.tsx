@@ -33,6 +33,7 @@ export default function TransactionPage() {
 		hasActiveFilters,
 		totalExpense,
 		totalIncome,
+		netCashFlow,
 		totalPages,
 		paginatedData,
 		currentPage,
@@ -66,7 +67,7 @@ export default function TransactionPage() {
 			/>
 
 			<TransactionStats
-				count={filteredTransactions.length}
+				netCashFlow={netCashFlow}
 				totalIncome={totalIncome}
 				totalExpense={totalExpense}
 			/>

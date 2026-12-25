@@ -25,3 +25,10 @@ export const CATEGORY_TYPE_FILTERS: {
 	{ value: "expense", label: "Expense" },
 	{ value: "income", label: "Income" },
 ];
+
+export const BUDGET_PERIODS = [
+	"weekly",
+	"monthly",
+	"yearly",
+	"custom",
+] as const;

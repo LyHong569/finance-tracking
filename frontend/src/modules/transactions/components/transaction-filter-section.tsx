@@ -71,9 +71,9 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 
 				<div className="flex flex-wrap items-center gap-2.5">
 					<Select
-						value={selectedCategory ?? "ALL"}
+						value={selectedCategory ?? "all"}
 						onValueChange={(val) =>
-							onCategoryChange(val === "ALL" ? null : (val as string))
+							onCategoryChange(val === "all" ? null : (val as string))
 						}
 					>
 						<SelectTrigger className="min-w-37.5 bg-background">
@@ -82,16 +82,16 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 						<SelectContent>
 							{categories.map((cat) => (
 								<SelectItem key={cat} value={cat}>
-									{cat === "ALL" ? "All Categories" : cat}
+									{cat === "all" ? "All Categories" : cat}
 								</SelectItem>
 							))}
 						</SelectContent>
 					</Select>
 
 					<Select
-						value={selectedWallet ?? "ALL"}
+						value={selectedWallet ?? "all"}
 						onValueChange={(val) =>
-							onWalletChange(val === "ALL" ? null : (val as string))
+							onWalletChange(val === "all" ? null : (val as string))
 						}
 					>
 						<SelectTrigger className="min-w-35 bg-background">
@@ -100,7 +100,7 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 						<SelectContent>
 							{wallets.map((wallet) => (
 								<SelectItem key={wallet} value={wallet}>
-									{wallet === "ALL" ? "All Wallets" : wallet}
+									{wallet === "all" ? "All Wallets" : wallet}
 								</SelectItem>
 							))}
 						</SelectContent>

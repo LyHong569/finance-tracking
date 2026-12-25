@@ -6,6 +6,7 @@ import { idParamSchema } from "@/core/schemas/query";
 import { authMiddleware } from "@/modules/auth/auth.middleware";
 
 import {
+	budgetHistoryQuerySchema,
 	createBudgetSchema,
 	listBudgetsQuerySchema,
 	updateBudgetSchema,
@@ -19,6 +20,20 @@ export const budgetRoutes = new Hono<IAuthUserSession>()
 			c,
 			await budgetService.list(c.var.user.id, c.req.valid("query")),
 		),
+	)
+	.get(
+		"/:id/history",
+		validate("param", idParamSchema),
+		validate("query", budgetHistoryQuerySchema),
+		async (c) =>
+			ok(
+				c,
+				await budgetService.getHistory(
+					c.var.user.id,
+					c.req.valid("param").id,
+					c.req.valid("query"),
+				),
+			),
 	)
 	.get("/:id", validate("param", idParamSchema), async (c) =>
 		ok(c, await budgetService.getById(c.var.user.id, c.req.valid("param").id)),

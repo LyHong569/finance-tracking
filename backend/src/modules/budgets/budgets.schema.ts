@@ -44,6 +44,11 @@ export const listBudgetsQuerySchema = paginationSchema.extend({
 	search: z.string().trim().min(1).optional(),
 });
 
+export const budgetHistoryQuerySchema = z.strictObject({
+	limit: z.coerce.number().int().min(1).max(24).default(12),
+});
+
 export type CreateBudgetInput = z.infer<typeof createBudgetSchema>;
 export type UpdateBudgetInput = z.infer<typeof updateBudgetSchema>;
 export type ListBudgetsQuery = z.infer<typeof listBudgetsQuerySchema>;
+export type BudgetHistoryQuery = z.infer<typeof budgetHistoryQuerySchema>;

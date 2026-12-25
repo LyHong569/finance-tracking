@@ -1,12 +1,12 @@
 import {
 	IconLayoutDashboard,
+	IconMoneybag,
 	IconPigMoney,
 	IconReceipt2,
 	IconStack2,
 	IconWallet,
 } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
-import type React from "react";
 
 import {
 	Sidebar,
@@ -44,6 +44,7 @@ const mainNavItems: NavItem[] = [
 const generalNavItems: NavItem[] = [
 	{ label: "Wallets", to: ROUTES.WALLETS, icon: IconWallet },
 	{ label: "Categories", to: ROUTES.CATEGORIES, icon: IconStack2 },
+	{ label: "Exchange Rates", to: ROUTES.EXCHANGE_RATES, icon: IconMoneybag },
 ];
 
 export const DashboardLayout: React.FC<React.PropsWithChildren> = ({
@@ -133,12 +134,12 @@ const MenuItem: React.FC<{ item: NavItem }> = ({ item }) => {
 				{({ isActive }) => (
 					<SidebarMenuButton
 						tooltip={item.label}
-						isActive={isActive}
 						className={cn(
-							"h-10 rounded-xl px-3 py-2.5 text-neutral transition-colors hover:text-foreground",
+							"h-10 rounded-xl px-3 py-2.5 text-neutral transition-none",
 							"group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:p-0!",
-							isActive &&
-								"bg-secondary! font-medium text-white! shadow-sm hover:bg-secondary/90 hover:text-white",
+							isActive
+								? "bg-secondary! font-medium text-white! shadow-sm hover:bg-secondary/90! hover:text-white! active:bg-secondary/90! active:text-white!"
+								: "hover:bg-sidebar-accent hover:text-foreground active:bg-sidebar-accent",
 						)}
 					>
 						<Icon

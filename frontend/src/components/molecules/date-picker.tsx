@@ -18,6 +18,8 @@ interface DatePickerProps {
 	className?: string;
 	hasError?: boolean;
 	disabled?: boolean;
+	captionLayout?: "label" | "dropdown" | "dropdown-months" | "dropdown-years";
+	disableFuture?: boolean;
 }
 
 export const DatePicker: React.FC<DatePickerProps> = ({
@@ -27,6 +29,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
 	className,
 	hasError,
 	disabled,
+	captionLayout = "label",
+	disableFuture = false,
 }) => {
 	const [isOpen, setIsOpen] = React.useState(false);
 
@@ -64,7 +68,9 @@ export const DatePicker: React.FC<DatePickerProps> = ({
 			<PopoverContent className="w-auto p-0" align="center">
 				<Calendar
 					mode="single"
+					captionLayout={captionLayout}
 					selected={selectedDate}
+					disabled={disableFuture ? { after: new Date() } : undefined}
 					onSelect={(date) => {
 						if (date) {
 							onValueChange?.(dayjs(date).format("YYYY-MM-DD"));

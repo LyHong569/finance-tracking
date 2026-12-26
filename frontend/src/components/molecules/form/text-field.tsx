@@ -10,6 +10,7 @@ export interface ITextFieldProps {
 	label: string;
 	placeholder?: string;
 	type?: React.HTMLInputTypeAttribute;
+	autoComplete?: string;
 	icon?: React.ComponentType<{ className?: string }>;
 	disabled?: boolean;
 	className?: string;
@@ -20,6 +21,7 @@ export const TextField: React.FC<ITextFieldProps> = ({
 	label,
 	placeholder,
 	type = "text",
+	autoComplete,
 	icon: Icon,
 	disabled,
 	className,
@@ -41,6 +43,7 @@ export const TextField: React.FC<ITextFieldProps> = ({
 				<Input
 					id={id}
 					type={type}
+					autoComplete={autoComplete}
 					placeholder={placeholder}
 					disabled={disabled}
 					value={field.state.value ?? ""}

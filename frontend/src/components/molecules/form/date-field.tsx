@@ -9,6 +9,8 @@ export interface IDateFieldProps {
 	placeholder?: string;
 	disabled?: boolean;
 	className?: string;
+	captionLayout?: "label" | "dropdown" | "dropdown-months" | "dropdown-years";
+	disableFuture?: boolean;
 }
 
 export const DateField: React.FC<IDateFieldProps> = ({
@@ -16,6 +18,8 @@ export const DateField: React.FC<IDateFieldProps> = ({
 	placeholder = "Pick a date",
 	disabled,
 	className,
+	captionLayout,
+	disableFuture,
 }) => {
 	const field = useFieldContext<string>();
 	const error = field.state.meta.errors[0];
@@ -29,6 +33,8 @@ export const DateField: React.FC<IDateFieldProps> = ({
 				placeholder={placeholder}
 				hasError={hasError}
 				disabled={disabled}
+				captionLayout={captionLayout}
+				disableFuture={disableFuture}
 			/>
 		</FormField>
 	);

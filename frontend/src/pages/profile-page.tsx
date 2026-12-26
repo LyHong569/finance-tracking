@@ -1,28 +1,69 @@
 import { IconAdjustments, IconLock, IconUser } from "@tabler/icons-react";
 
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ProfileInfoForm } from "@/modules/profile/components/profile-info-form";
+import { ProfilePasswordForm } from "@/modules/profile/components/profile-password-form";
+import { ProfilePreferenceForm } from "@/modules/profile/components/profile-preference-form";
+import { useProfile } from "@/modules/profile/hooks/use-profile";
+import type { TProfileTab } from "@/modules/profile/interface";
 
 export default function ProfilePage() {
+	const {
+		activeTab,
+		profile,
+		preferences,
+		setActiveTab,
+		updateProfile,
+		updateAvatar,
+		removeAvatar,
+		updatePassword,
+		updatePreferences,
+	} = useProfile();
+
 	return (
 		<div className="space-y-5 lg:w-2/3">
-			<Tabs defaultValue="profile" className="border-border border-b pb-2">
-				<TabsList variant="line">
-					<TabsTrigger value="profile" className="p-5">
-						<IconUser />
-						Profile
-					</TabsTrigger>
-					<TabsTrigger value="password" className="p-5">
-						<IconLock />
-						Password
-					</TabsTrigger>
-					<TabsTrigger value="preference" className="p-5">
-						<IconAdjustments />
-						Preference
-					</TabsTrigger>
-				</TabsList>
-			</Tabs>
+			<Tabs
+				value={activeTab}
+				onValueChange={(value) => setActiveTab(value as TProfileTab)}
+				className="gap-5"
+			>
+				<div className="border-border border-b pb-2">
+					<TabsList variant="line">
+						<TabsTrigger value="profile" className="p-5">
+							<IconUser />
+							Profile
+						</TabsTrigger>
+						<TabsTrigger value="password" className="p-5">
+							<IconLock />
+							Password
+						</TabsTrigger>
+						<TabsTrigger value="preference" className="p-5">
+							<IconAdjustments />
+							Preference
+						</TabsTrigger>
+					</TabsList>
+				</div>
 
-			<div className="rounded-md border border-border bg-card p-5"></div>
+				<TabsContent value="profile">
+					<ProfileInfoForm
+						profile={profile}
+						onSubmit={updateProfile}
+						onAvatarChange={updateAvatar}
+						onAvatarRemove={removeAvatar}
+					/>
+				</TabsContent>
+
+				<TabsContent value="password">
+					<ProfilePasswordForm onSubmit={updatePassword} />
+				</TabsContent>
+
+				<TabsContent value="preference">
+					<ProfilePreferenceForm
+						preferences={preferences}
+						onSubmit={updatePreferences}
+					/>
+				</TabsContent>
+			</Tabs>
 		</div>
 	);
 }

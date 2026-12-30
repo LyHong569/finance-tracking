@@ -1,5 +1,9 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 
+import { ROUTES } from "@/configs/routes";
+import { setUnauthorizedHandler } from "@/lib/api";
+import { clearCachedSession } from "@/modules/auth/session";
+
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
@@ -8,6 +12,17 @@ export function getRouter() {
 		scrollRestoration: true,
 		defaultPreload: "intent",
 		defaultPreloadStaleTime: 0,
+	});
+
+	setUnauthorizedHandler(() => {
+		clearCachedSession();
+		const currentPath = router.state.location.pathname;
+		if (currentPath !== ROUTES.LOGIN) {
+			router.navigate({
+				to: ROUTES.LOGIN,
+				search: { redirect: router.state.location.href },
+			});
+		}
 	});
 
 	return router;

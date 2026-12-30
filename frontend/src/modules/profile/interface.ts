@@ -21,3 +21,10 @@ export interface IUserPreferences {
 	startOfWeek: TStartOfWeek;
 	theme: TThemePreference;
 }
+
+export interface IApiUserSettings {
+	userId: string;
+	baseCurrency: TCurrencyCode;
+	timezone: string;
+	updatedAt: string;
+}

@@ -9,7 +9,7 @@ export const FieldErrorMessage: React.FC<{ error?: unknown }> = ({ error }) => {
 				: "Invalid value";
 
 	return (
-		<small className="mt-1 font-medium text-red-600 dark:text-red-400">
+		<small className="font-medium text-red-600 text-xs dark:text-red-400">
 			{message}
 		</small>
 	);

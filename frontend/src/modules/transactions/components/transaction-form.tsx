@@ -12,14 +12,14 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import {
-	CATEGORY_OPTIONS,
-	WALLET_OPTIONS,
-} from "@/modules/transactions/constants";
-import {
 	type TransactionFormInput,
 	type TransactionFormOutput,
 	useTransactionForm,
 } from "@/modules/transactions/hooks/use-transaction-form";
+import type {
+	CategoryOption,
+	WalletOption,
+} from "@/modules/transactions/interface";
 
 const TRANSACTION_FORM_TYPE_OPTIONS = [
 	{ value: "expense", label: "Expense" },
@@ -28,6 +28,8 @@ const TRANSACTION_FORM_TYPE_OPTIONS = [
 ] as const;
 
 interface Props {
+	categories: CategoryOption[];
+	wallets: WalletOption[];
 	defaultValues?: Partial<TransactionFormInput>;
 	submitLabel?: string;
 	onSubmit: (data: TransactionFormOutput) => void | Promise<void>;
@@ -35,6 +37,8 @@ interface Props {
 }
 
 export const TransactionForm: React.FC<Props> = ({
+	categories,
+	wallets,
 	defaultValues,
 	submitLabel = "Save Transaction",
 	onSubmit,
@@ -90,47 +94,115 @@ export const TransactionForm: React.FC<Props> = ({
 					)}
 				</form.AppField>
 
-				<form.Field name="categoryId">
-					{(field) => {
-						const error = field.state.meta.errors[0];
-						return (
-							<FormField label="Category" error={error}>
-								<Select
-									items={CATEGORY_OPTIONS.map((i) => ({
-										label: i.name,
-										value: i.id,
-									}))}
-									value={field.state.value}
-									onValueChange={(val) => {
-										if (val) field.handleChange(Number(val));
-									}}
-								>
-									<SelectTrigger
-										className={cn(
-											"w-full bg-background text-sm",
-											Boolean(error) && "border-destructive",
-										)}
-									>
-										<SelectValue placeholder="Select Category" />
-									</SelectTrigger>
-									<SelectContent className="max-h-60">
-										{CATEGORY_OPTIONS.map((cat) => {
-											const CatIcon = cat.icon;
+				<form.Subscribe selector={(state) => state.values.type}>
+					{(selectedType) => {
+						if (selectedType === "transfer") {
+							return (
+								<>
+									<form.Field name="destinationWalletId">
+										{(field) => {
+											const error = field.state.meta.errors[0];
 											return (
-												<SelectItem key={cat.id} value={String(cat.id)}>
-													<div className="flex items-center gap-2">
-														<CatIcon className="size-4 text-neutral" />
-														<span>{cat.name}</span>
-													</div>
-												</SelectItem>
+												<FormField label="Destination Wallet" error={error}>
+													<Select
+														items={wallets.map((w) => ({
+															label: `${w.name} (${w.currency})`,
+															value: w.id,
+														}))}
+														value={field.state.value ?? ""}
+														onValueChange={(val) => {
+															if (val) field.handleChange(String(val));
+														}}
+													>
+														<SelectTrigger
+															className={cn(
+																"w-full bg-background text-sm",
+																Boolean(error) && "border-destructive",
+															)}
+														>
+															<SelectValue placeholder="Select Destination Wallet" />
+														</SelectTrigger>
+														<SelectContent>
+															{wallets.map((w) => (
+																<SelectItem key={w.id} value={w.id}>
+																	<div className="flex items-center gap-2">
+																		<IconWallet className="size-4 text-neutral" />
+																		<span>{w.name}</span>
+																		<span className="text-neutral text-xs">
+																			({w.currency})
+																		</span>
+																	</div>
+																</SelectItem>
+															))}
+														</SelectContent>
+													</Select>
+												</FormField>
 											);
-										})}
-									</SelectContent>
-								</Select>
-							</FormField>
+										}}
+									</form.Field>
+
+									<form.AppField name="destinationAmount">
+										{(field) => (
+											<field.NumberField
+												label="Destination Amount"
+												icon={IconCurrencyDollar}
+												inputClassName="h-11 font-semibold text-foreground text-lg focus:ring-1 focus:ring-primary"
+											/>
+										)}
+									</form.AppField>
+								</>
+							);
+						}
+
+						const filteredCategories = categories.filter(
+							(c) => c.defaultType === selectedType,
+						);
+
+						return (
+							<form.Field name="categoryId">
+								{(field) => {
+									const error = field.state.meta.errors[0];
+									return (
+										<FormField label="Category" error={error}>
+											<Select
+												items={filteredCategories.map((i) => ({
+													label: i.name,
+													value: i.id,
+												}))}
+												value={field.state.value ?? ""}
+												onValueChange={(val) => {
+													if (val) field.handleChange(String(val));
+												}}
+											>
+												<SelectTrigger
+													className={cn(
+														"w-full bg-background text-sm",
+														Boolean(error) && "border-destructive",
+													)}
+												>
+													<SelectValue placeholder="Select Category" />
+												</SelectTrigger>
+												<SelectContent className="max-h-60">
+													{filteredCategories.map((cat) => {
+														const CatIcon = cat.icon;
+														return (
+															<SelectItem key={cat.id} value={cat.id}>
+																<div className="flex items-center gap-2">
+																	<CatIcon className="size-4 text-neutral" />
+																	<span>{cat.name}</span>
+																</div>
+															</SelectItem>
+														);
+													})}
+												</SelectContent>
+											</Select>
+										</FormField>
+									);
+								}}
+							</form.Field>
 						);
 					}}
-				</form.Field>
+				</form.Subscribe>
 
 				<form.Field name="walletId">
 					{(field) => {
@@ -138,13 +210,13 @@ export const TransactionForm: React.FC<Props> = ({
 						return (
 							<FormField label="Payment Wallet / Account" error={error}>
 								<Select
-									items={WALLET_OPTIONS.map((i) => ({
-										label: i.name,
+									items={wallets.map((i) => ({
+										label: `${i.name} (${i.currency})`,
 										value: i.id,
 									}))}
 									value={field.state.value}
 									onValueChange={(val) => {
-										if (val) field.handleChange(Number(val));
+										if (val) field.handleChange(String(val));
 									}}
 								>
 									<SelectTrigger
@@ -156,13 +228,13 @@ export const TransactionForm: React.FC<Props> = ({
 										<SelectValue placeholder="Select Wallet" />
 									</SelectTrigger>
 									<SelectContent>
-										{WALLET_OPTIONS.map((w) => (
-											<SelectItem key={w.id} value={String(w.id)}>
+										{wallets.map((w) => (
+											<SelectItem key={w.id} value={w.id}>
 												<div className="flex items-center gap-2">
 													<IconWallet className="size-4 text-neutral" />
 													<span>{w.name}</span>
 													<span className="text-neutral text-xs">
-														({w.type})
+														({w.currency})
 													</span>
 												</div>
 											</SelectItem>
@@ -173,10 +245,6 @@ export const TransactionForm: React.FC<Props> = ({
 						);
 					}}
 				</form.Field>
-
-				<form.AppField name="date">
-					{(field) => <field.DateField label="Date" />}
-				</form.AppField>
 
 				<form.AppField name="note">
 					{(field) => (

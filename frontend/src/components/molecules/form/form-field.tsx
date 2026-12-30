@@ -19,10 +19,10 @@ export const FormField: React.FC<IFormFieldProps> = ({
 	children,
 }) => {
 	const labelClassName =
-		"block font-medium text-neutral text-xs uppercase tracking-wider";
+		"block font-medium text-neutral text-xs tracking-wider mb-1.5";
 
 	return (
-		<div className={cn("space-y-1.5", className)}>
+		<div className={cn("space-y-1", className)}>
 			{htmlFor ? (
 				<label htmlFor={htmlFor} className={labelClassName}>
 					{label}

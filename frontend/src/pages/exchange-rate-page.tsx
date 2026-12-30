@@ -56,15 +56,14 @@ export default function ExchangeRatePage() {
 		setDrawerState(null);
 	};
 
-	const handleFormSubmit = (values: ExchangeRateFormOutput) => {
+	const handleFormSubmit = async (values: ExchangeRateFormOutput) => {
 		if (!drawerState) return;
 
-		if (drawerState.mode === "edit") {
-			updateRate(drawerState.rate.id, values);
-		} else {
-			createRate(values);
-		}
-		setDrawerState(null);
+		const ok =
+			drawerState.mode === "edit"
+				? await updateRate(drawerState.rate.id, values)
+				: await createRate(values);
+		if (ok) setDrawerState(null);
 	};
 
 	const isEditing = drawerState?.mode === "edit";

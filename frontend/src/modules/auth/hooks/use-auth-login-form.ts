@@ -10,12 +10,18 @@ export const loginFormSchema = z.object({
 export type LoginFormInput = z.input<typeof loginFormSchema>;
 export type LoginFormOutput = z.output<typeof loginFormSchema>;
 
+export const DEFAULT_LOGIN_FORM_VALUES: LoginFormInput = {
+	email: "",
+	password: "",
+};
+
 export interface ILoginFormProps {
 	onSubmit: (values: LoginFormOutput) => void | Promise<void>;
 }
 
-export const useLoginForm = ({ onSubmit }: ILoginFormProps) => {
+export const useAuthLoginForm = ({ onSubmit }: ILoginFormProps) => {
 	return useAppForm({
+		defaultValues: { ...DEFAULT_LOGIN_FORM_VALUES },
 		validators: {
 			onSubmit: loginFormSchema,
 		},

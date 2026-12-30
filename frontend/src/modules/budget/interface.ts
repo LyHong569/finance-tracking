@@ -41,3 +41,17 @@ export interface IBudgetStats {
 	daysLeftInMonth: number;
 	currentMonthLabel: string;
 }
+
+export interface IApiBudget {
+	id: string;
+	userId: string;
+	categoryId: string | null;
+	name: string;
+	amount: string;
+	period: TBudgetPeriod;
+	startDate: string;
+	endDate: string | null;
+	createdAt: string;
+	updatedAt: string;
+	deletedAt: string | null;
+}

@@ -6,6 +6,7 @@ import { useAppForm } from "@/lib/form";
 
 import {
 	DATE_FORMATS,
+	PASSWORD_RULES,
 	START_OF_WEEK_VALUES,
 	THEME_PREFERENCES,
 } from "../constants";
@@ -65,15 +66,19 @@ export const useProfileForm = ({
 export const passwordFormSchema = z
 	.object({
 		currentPassword: z.string().min(1, "Current password is required"),
-		newPassword: z
-			.string()
-			.min(8, "Password must be at least 8 characters")
-			.regex(/[A-Z]/, "Password must include at least one uppercase letter")
-			.regex(/[a-z]/, "Password must include at least one lowercase letter")
-			.regex(/\d/, "Password must include at least one number"),
+		newPassword: z.string(),
 		confirmPassword: z.string().min(1, "Please confirm your new password"),
 	})
 	.superRefine((v, ctx) => {
+		for (const rule of PASSWORD_RULES) {
+			if (!rule.test(v.newPassword)) {
+				ctx.addIssue({
+					code: "custom",
+					path: ["newPassword"],
+					message: rule.message,
+				});
+			}
+		}
 		if (
 			v.newPassword &&
 			v.currentPassword &&
@@ -104,7 +109,7 @@ export const DEFAULT_PASSWORD_FORM_VALUES: PasswordFormInput = {
 };
 
 export interface IUsePasswordFormProps {
-	onSubmit: (values: PasswordFormOutput) => void | Promise<void>;
+	onSubmit: (values: PasswordFormOutput) => boolean | Promise<boolean>;
 }
 
 export const usePasswordForm = ({ onSubmit }: IUsePasswordFormProps) => {
@@ -116,8 +121,10 @@ export const usePasswordForm = ({ onSubmit }: IUsePasswordFormProps) => {
 		onSubmit: async ({ value, formApi }) => {
 			const parsed = passwordFormSchema.safeParse(value);
 			if (parsed.success) {
-				await onSubmit(parsed.data);
-				formApi.reset();
+				const result = await onSubmit(parsed.data);
+				if (result !== false) {
+					formApi.reset();
+				}
 			}
 		},
 	});

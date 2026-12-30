@@ -8,7 +8,6 @@ import {
 import { CURRENCY_CODES, WALLET_TYPES } from "@/configs/data";
 
 import type {
-	IWalletItem,
 	IWalletType,
 	IWalletTypeFilter,
 	IWalletTypeMeta,
@@ -62,24 +61,3 @@ export const CURRENCY_OPTIONS = CURRENCY_CODES.map((code) => ({
 	value: code,
 	label: code,
 }));
-
-export const WALLETS: IWalletItem[] = [
-	{
-		id: "aba-bank-usd",
-		title: "ABA Bank USD",
-		description: "ABA Bank - Checking",
-		type: "bank",
-		currencyCode: "USD",
-		liveBalance: "$124,500.00",
-		status: "active",
-	},
-	{
-		id: "wing-wallet-khr",
-		title: "ABA Bank USD",
-		description: "Wing Bank - Mobile QR",
-		type: "ewallet",
-		currencyCode: "KHR",
-		liveBalance: "120,000.00 KHR",
-		status: "archived",
-	},
-];

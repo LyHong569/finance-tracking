@@ -23,3 +23,20 @@ export interface IExchangeRateSummary {
 	activeRate: IExchangeRateItem;
 	changePercent: number | null;
 }
+
+export interface IApiExchangeRate {
+	id: string;
+	userId: string;
+	baseCode: TCurrencyCode;
+	quoteCode: TCurrencyCode;
+	rate: string;
+	effectiveDate: string;
+	createdAt: string;
+}
+
+export interface IApiCurrency {
+	code: TCurrencyCode;
+	name: string;
+	symbol: string;
+	decimals: number;
+}

@@ -22,20 +22,24 @@ import {
 } from "@/modules/transactions/components/transaction-table";
 import { useTransaction } from "@/modules/transactions/hooks/use-transaction";
 import type { TransactionFormOutput } from "@/modules/transactions/hooks/use-transaction-form";
+import type {
+	CategoryOption,
+	WalletOption,
+} from "@/modules/transactions/interface";
 
 export default function TransactionPage() {
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
 	const {
-		categories,
-		wallets,
-		filteredTransactions,
+		transactions,
+		categoryOptions,
+		walletOptions,
+		totalItems,
 		hasActiveFilters,
 		totalExpense,
 		totalIncome,
 		netCashFlow,
 		totalPages,
-		paginatedData,
 		currentPage,
 		itemsPerPage,
 		searchQuery,
@@ -49,11 +53,12 @@ export default function TransactionPage() {
 		handleTypeChange,
 		resetFilters,
 		createTransaction,
+		deleteTransaction,
 	} = useTransaction();
 
-	const handleCreateTransaction = (values: TransactionFormOutput) => {
-		createTransaction(values);
-		setIsDrawerOpen(false);
+	const handleCreateTransaction = async (values: TransactionFormOutput) => {
+		const ok = await createTransaction(values);
+		if (ok) setIsDrawerOpen(false);
 	};
 
 	return (
@@ -63,6 +68,8 @@ export default function TransactionPage() {
 				description="Keep track of your daily multi-account transactions and cash flow."
 				isDrawerOpen={isDrawerOpen}
 				onDrawerOpenChange={setIsDrawerOpen}
+				categories={categoryOptions}
+				wallets={walletOptions}
 				onCreateTransaction={handleCreateTransaction}
 			/>
 
@@ -75,10 +82,10 @@ export default function TransactionPage() {
 			<TransactionFilterSection
 				searchQuery={searchQuery}
 				onSearchChange={handleSearchChange}
-				categories={categories}
+				categories={categoryOptions}
 				selectedCategory={selectedCategory}
 				onCategoryChange={handleCategoryChange}
-				wallets={wallets}
+				wallets={walletOptions}
 				selectedWallet={selectedWallet}
 				onWalletChange={handleWalletChange}
 				selectedType={selectedType}
@@ -89,13 +96,16 @@ export default function TransactionPage() {
 
 			<div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
 				<TransactionTable
-					transactions={paginatedData}
+					transactions={transactions}
 					hasActiveFilters={hasActiveFilters}
 					onReset={resetFilters}
+					onDelete={(tx) => {
+						void deleteTransaction(tx);
+					}}
 				/>
 
 				<TransactionPagination
-					totalItems={filteredTransactions.length}
+					totalItems={totalItems}
 					currentPage={currentPage}
 					totalPages={totalPages}
 					itemsPerPage={itemsPerPage}
@@ -111,7 +121,9 @@ interface TransactionHeaderProps {
 	description?: string;
 	isDrawerOpen: boolean;
 	onDrawerOpenChange: (open: boolean) => void;
-	onCreateTransaction: (data: TransactionFormOutput) => void;
+	categories: CategoryOption[];
+	wallets: WalletOption[];
+	onCreateTransaction: (data: TransactionFormOutput) => void | Promise<void>;
 }
 
 const TransactionHeader: React.FC<TransactionHeaderProps> = ({
@@ -119,6 +131,8 @@ const TransactionHeader: React.FC<TransactionHeaderProps> = ({
 	description,
 	isDrawerOpen,
 	onDrawerOpenChange,
+	categories,
+	wallets,
 	onCreateTransaction,
 }) => {
 	const isMobile = useIsMobile();
@@ -155,7 +169,7 @@ const TransactionHeader: React.FC<TransactionHeaderProps> = ({
 						<div>
 							<DrawerTitle>New Transaction</DrawerTitle>
 							<DrawerDescription>
-								Record an income or expense to your financial accounts.
+								Record an income, expense, or transfer across your accounts.
 							</DrawerDescription>
 						</div>
 						<DrawerClose
@@ -173,6 +187,8 @@ const TransactionHeader: React.FC<TransactionHeaderProps> = ({
 					</DrawerHeader>
 
 					<TransactionForm
+						categories={categories}
+						wallets={wallets}
 						onSubmit={onCreateTransaction}
 						onCancel={() => onDrawerOpenChange(false)}
 					/>

@@ -1,105 +1,15 @@
-import {
-	IconCheck,
-	IconCircle,
-	IconEye,
-	IconEyeOff,
-	IconLock,
-} from "@tabler/icons-react";
+import { IconCheck, IconCircle, IconLock } from "@tabler/icons-react";
 import { cn } from "cn";
-import type React from "react";
-import { useId, useState } from "react";
 
-import { FormField } from "@/components/molecules/form/form-field";
-import { Input } from "@/components/ui/input";
-
+import { PASSWORD_RULES } from "../constants";
 import {
 	type PasswordFormOutput,
 	usePasswordForm,
 } from "../hooks/use-profile-form";
 
 export interface IProfilePasswordFormProps {
-	onSubmit: (values: PasswordFormOutput) => void | Promise<void>;
+	onSubmit: (values: PasswordFormOutput) => boolean | Promise<boolean>;
 }
-
-interface IPasswordInputProps {
-	label: string;
-	value: string;
-	placeholder: string;
-	autoComplete: string;
-	error?: unknown;
-	onChange: (value: string) => void;
-	onBlur: () => void;
-}
-
-const PasswordInputField: React.FC<IPasswordInputProps> = ({
-	label,
-	value,
-	placeholder,
-	autoComplete,
-	error,
-	onChange,
-	onBlur,
-}) => {
-	const id = useId();
-	const [showPassword, setShowPassword] = useState(false);
-	const hasError = Boolean(error);
-
-	return (
-		<FormField label={label} htmlFor={id} error={error}>
-			<div className="relative">
-				<div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-					<IconLock className="size-4 text-neutral" />
-				</div>
-				<Input
-					id={id}
-					type={showPassword ? "text" : "password"}
-					autoComplete={autoComplete}
-					placeholder={placeholder}
-					value={value}
-					onChange={(e) => onChange(e.target.value)}
-					onBlur={onBlur}
-					aria-invalid={hasError}
-					className={cn(
-						"bg-background pr-10 pl-9 text-sm",
-						hasError && "border-destructive focus:ring-destructive",
-					)}
-				/>
-				<button
-					type="button"
-					onClick={() => setShowPassword((prev) => !prev)}
-					aria-label={showPassword ? "Hide password" : "Show password"}
-					aria-pressed={showPassword}
-					className="absolute inset-y-0 right-0 flex items-center pr-3 text-neutral transition-colors hover:text-foreground"
-				>
-					{showPassword ? (
-						<IconEyeOff className="size-4" />
-					) : (
-						<IconEye className="size-4" />
-					)}
-				</button>
-			</div>
-		</FormField>
-	);
-};
-
-const PASSWORD_RULES = [
-	{
-		label: "At least 8 characters",
-		test: (val: string) => val.length >= 8,
-	},
-	{
-		label: "At least one uppercase letter",
-		test: (val: string) => /[A-Z]/.test(val),
-	},
-	{
-		label: "At least one lowercase letter",
-		test: (val: string) => /[a-z]/.test(val),
-	},
-	{
-		label: "At least one number",
-		test: (val: string) => /\d/.test(val),
-	},
-];
 
 export const ProfilePasswordForm: React.FC<IProfilePasswordFormProps> = ({
 	onSubmit,
@@ -132,48 +42,36 @@ export const ProfilePasswordForm: React.FC<IProfilePasswordFormProps> = ({
 			<hr className="border-border" />
 
 			<div className="space-y-4 p-5">
-				<form.Field name="currentPassword">
+				<form.AppField name="currentPassword">
 					{(field) => (
-						<PasswordInputField
+						<field.PasswordInputField
 							label="Current Password"
-							value={field.state.value}
 							placeholder="Enter current password"
 							autoComplete="current-password"
-							error={field.state.meta.errors[0]}
-							onChange={field.handleChange}
-							onBlur={field.handleBlur}
 						/>
 					)}
-				</form.Field>
+				</form.AppField>
 
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<form.Field name="newPassword">
+					<form.AppField name="newPassword">
 						{(field) => (
-							<PasswordInputField
+							<field.PasswordInputField
 								label="New Password"
-								value={field.state.value}
 								placeholder="Enter new password"
 								autoComplete="new-password"
-								error={field.state.meta.errors[0]}
-								onChange={field.handleChange}
-								onBlur={field.handleBlur}
 							/>
 						)}
-					</form.Field>
+					</form.AppField>
 
-					<form.Field name="confirmPassword">
+					<form.AppField name="confirmPassword">
 						{(field) => (
-							<PasswordInputField
+							<field.PasswordInputField
 								label="Confirm New Password"
-								value={field.state.value}
 								placeholder="Re-enter new password"
 								autoComplete="new-password"
-								error={field.state.meta.errors[0]}
-								onChange={field.handleChange}
-								onBlur={field.handleBlur}
 							/>
 						)}
-					</form.Field>
+					</form.AppField>
 				</div>
 
 				<form.Subscribe selector={(state) => state.values.newPassword}>

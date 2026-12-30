@@ -1,5 +1,6 @@
 import {
 	IconLayoutDashboard,
+	IconLogout,
 	IconMoneybag,
 	IconPigMoney,
 	IconReceipt2,
@@ -12,6 +13,7 @@ import { Link } from "@tanstack/react-router";
 import {
 	Sidebar,
 	SidebarContent,
+	SidebarFooter,
 	SidebarGroup,
 	SidebarGroupContent,
 	SidebarGroupLabel,
@@ -25,14 +27,15 @@ import {
 	useSidebar,
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { ROUTES } from "@/configs/routes";
+import { type AppRoute, ROUTES } from "@/configs/routes";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/modules/auth/hooks/use-auth";
 
 import { DashboardHeader } from "./dashboard-header";
 
 interface NavItem {
 	label: string;
-	to: string;
+	to: AppRoute;
 	icon: React.ComponentType<{ className?: string; stroke?: number }>;
 }
 
@@ -55,6 +58,8 @@ const settingNavItems: NavItem[] = [
 export const DashboardLayout: React.FC<React.PropsWithChildren> = ({
 	children,
 }) => {
+	const { handleLogout } = useAuth();
+
 	return (
 		<TooltipProvider>
 			<SidebarProvider>
@@ -118,6 +123,29 @@ export const DashboardLayout: React.FC<React.PropsWithChildren> = ({
 							</SidebarGroupContent>
 						</SidebarGroup>
 					</SidebarContent>
+
+					<SidebarFooter className="border-border border-t bg-white p-2 group-data-[collapsible=icon]:items-center">
+						<SidebarMenu className="group-data-[collapsible=icon]:items-center">
+							<SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
+								<SidebarMenuButton
+									tooltip="Log out"
+									onClick={handleLogout}
+									className={cn(
+										"h-10 cursor-pointer rounded-xl px-3 py-2.5 text-neutral transition-colors hover:bg-destructive/10 hover:text-destructive active:bg-destructive/10 active:text-destructive",
+										"group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:p-0!",
+									)}
+								>
+									<IconLogout
+										stroke={1.5}
+										className="size-5! shrink-0 group-data-[collapsible=icon]:size-4"
+									/>
+									<span className="text-sm group-data-[collapsible=icon]:hidden">
+										Log out
+									</span>
+								</SidebarMenuButton>
+							</SidebarMenuItem>
+						</SidebarMenu>
+					</SidebarFooter>
 
 					<SidebarRail />
 				</Sidebar>

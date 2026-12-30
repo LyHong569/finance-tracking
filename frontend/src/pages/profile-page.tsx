@@ -12,6 +12,7 @@ export default function ProfilePage() {
 		activeTab,
 		profile,
 		preferences,
+		isLoadingSettings,
 		setActiveTab,
 		updateProfile,
 		updateAvatar,
@@ -46,10 +47,13 @@ export default function ProfilePage() {
 
 				<TabsContent value="profile">
 					<ProfileInfoForm
+						key={`${profile.email}-${profile.fullName}-${profile.dateOfBirth}`}
 						profile={profile}
 						onSubmit={updateProfile}
 						onAvatarChange={updateAvatar}
-						onAvatarRemove={removeAvatar}
+						onAvatarRemove={() => {
+							void removeAvatar();
+						}}
 					/>
 				</TabsContent>
 
@@ -59,6 +63,11 @@ export default function ProfilePage() {
 
 				<TabsContent value="preference">
 					<ProfilePreferenceForm
+						key={
+							isLoadingSettings
+								? "loading"
+								: `${preferences.defaultCurrency}-${preferences.dateFormat}`
+						}
 						preferences={preferences}
 						onSubmit={updatePreferences}
 					/>

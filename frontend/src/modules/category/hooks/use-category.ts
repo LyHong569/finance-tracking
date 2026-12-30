@@ -1,25 +1,69 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { api } from "@/lib/api";
 import type { TCategoryType, TRecordStatus } from "@/types/interface";
+import { getErrorMessage } from "@/utils/errors";
 
-import { CATEGORIES } from "../constants";
-import type { ICategoryGroup, ICategoryItem } from "../interface";
+import { CATEGORY_COLOR_MAP, CATEGORY_ICON_MAP } from "../constants";
+import type {
+	IApiCategory,
+	ICategoryGroup,
+	ICategoryItem,
+	TCategoryColorKey,
+	TCategoryIconKey,
+} from "../interface";
 import type { CategoryFormOutput } from "./use-category-form";
 
-interface IUseCategoryOptions {
-	initialData?: ICategoryItem[];
-}
+const resolveIconKey = (icon: string | null): TCategoryIconKey =>
+	icon && icon in CATEGORY_ICON_MAP ? (icon as TCategoryIconKey) : "wallet";
 
-export const useCategory = (options: IUseCategoryOptions = {}) => {
-	const { initialData = CATEGORIES } = options;
+const resolveColorKey = (color: string | null): TCategoryColorKey =>
+	color && color in CATEGORY_COLOR_MAP
+		? (color as TCategoryColorKey)
+		: "primary";
 
-	const [categories, setCategories] = useState<ICategoryItem[]>(initialData);
+export const mapApiCategory = (category: IApiCategory): ICategoryItem => ({
+	id: category.id,
+	name: category.name,
+	type: category.type,
+	parentId: category.parentId,
+	icon: resolveIconKey(category.icon),
+	color: resolveColorKey(category.color),
+	isArchived: category.isArchived,
+});
+
+export const useCategory = () => {
+	const [categories, setCategories] = useState<ICategoryItem[]>([]);
+	const [isLoading, setIsLoading] = useState(true);
 	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedCategoryType, setSelectedCategoryType] =
 		useState<TCategoryType>("expense");
 	const [selectedRecordStatus, setSelectedRecordStatus] =
 		useState<TRecordStatus>("active");
+
+	const fetchCategories = useCallback(async (signal?: AbortSignal) => {
+		setIsLoading(true);
+		try {
+			const rows = await api.get<IApiCategory[]>(
+				"/api/categories",
+				{ includeArchived: true },
+				signal,
+			);
+			setCategories(rows.map(mapApiCategory));
+		} catch (error) {
+			if (error instanceof DOMException && error.name === "AbortError") return;
+			toast.error(getErrorMessage(error, "Failed to load categories"));
+		} finally {
+			if (!signal?.aborted) setIsLoading(false);
+		}
+	}, []);
+
+	useEffect(() => {
+		const controller = new AbortController();
+		void fetchCategories(controller.signal);
+		return () => controller.abort();
+	}, [fetchCategories]);
 
 	const parentCategories = useMemo(
 		() =>
@@ -105,68 +149,101 @@ export const useCategory = (options: IUseCategoryOptions = {}) => {
 		}, []);
 	}, [categories, searchQuery, selectedCategoryType, selectedRecordStatus]);
 
-	const createCategory = useCallback((values: CategoryFormOutput) => {
-		const created: ICategoryItem = {
-			id: `cat-${Date.now()}`,
-			name: values.name,
-			type: values.type,
-			parentId: values.parentId,
-			icon: values.icon,
-			color: values.color,
-			isArchived: false,
-		};
-		setCategories((prev) => [created, ...prev]);
-		toast.success(`${created.name} created`);
+	const createCategory = useCallback(async (values: CategoryFormOutput) => {
+		try {
+			const created = await api.post<IApiCategory>("/api/categories", {
+				name: values.name,
+				type: values.type,
+				parentId: values.parentId ?? null,
+				icon: values.icon,
+				color: values.color,
+			});
+			const item = mapApiCategory(created);
+			setCategories((prev) => [item, ...prev]);
+			toast.success(`${item.name} created`);
+			return true;
+		} catch (error) {
+			toast.error(getErrorMessage(error, "Failed to create category"));
+			return false;
+		}
 	}, []);
 
 	const updateCategory = useCallback(
-		(id: string, values: CategoryFormOutput) => {
-			setCategories((prev) =>
-				prev.map((category) =>
-					category.id === id
-						? {
-								...category,
-								name: values.name,
-								parentId: values.parentId,
-								icon: values.icon,
-								color: values.color,
-							}
-						: category,
-				),
-			);
-			toast.success(`${values.name} updated`);
+		async (id: string, values: CategoryFormOutput) => {
+			try {
+				const updated = await api.patch<IApiCategory>(`/api/categories/${id}`, {
+					name: values.name,
+					parentId: values.parentId ?? null,
+					icon: values.icon,
+					color: values.color,
+				});
+				const item = mapApiCategory(updated);
+				setCategories((prev) =>
+					prev.map((category) => (category.id === id ? item : category)),
+				);
+				toast.success(`${item.name} updated`);
+				return true;
+			} catch (error) {
+				toast.error(getErrorMessage(error, "Failed to update category"));
+				return false;
+			}
 		},
 		[],
 	);
 
-	const setCategoryArchived = useCallback((id: string, isArchived: boolean) => {
-		setCategories((prev) =>
-			prev.map((category) =>
-				category.id === id ? { ...category, isArchived } : category,
-			),
-		);
-	}, []);
+	const persistArchived = useCallback(
+		async (id: string, nextArchived: boolean, revertArchived: boolean) => {
+			setCategories((prev) =>
+				prev.map((c) => (c.id === id ? { ...c, isArchived: nextArchived } : c)),
+			);
+			try {
+				const updated = await api.patch<IApiCategory>(`/api/categories/${id}`, {
+					isArchived: nextArchived,
+				});
+				const item = mapApiCategory(updated);
+				setCategories((prev) => prev.map((c) => (c.id === id ? item : c)));
+				return true;
+			} catch (error) {
+				setCategories((prev) =>
+					prev.map((c) =>
+						c.id === id ? { ...c, isArchived: revertArchived } : c,
+					),
+				);
+				toast.error(getErrorMessage(error, "Failed to update category status"));
+				return false;
+			}
+		},
+		[],
+	);
 
 	const toggleArchiveCategory = useCallback(
-		(category: ICategoryItem) => {
+		async (category: ICategoryItem) => {
 			const previousArchived = category.isArchived;
 			const nextArchived = !previousArchived;
 
-			setCategoryArchived(category.id, nextArchived);
+			const ok = await persistArchived(
+				category.id,
+				nextArchived,
+				previousArchived,
+			);
+			if (!ok) return;
 
 			const actionLabel = nextArchived ? "archived" : "restored";
 			toast.success(`${category.name} ${actionLabel}`, {
 				action: {
 					label: "Undo",
-					onClick: () => setCategoryArchived(category.id, previousArchived),
+					onClick: () => {
+						void persistArchived(category.id, previousArchived, nextArchived);
+					},
 				},
 			});
 		},
-		[setCategoryArchived],
+		[persistArchived],
 	);
 
 	return {
 		categories,
+		isLoading,
 		parentCategories,
 		searchQuery,
 		selectedCategoryType,
@@ -179,5 +256,6 @@ export const useCategory = (options: IUseCategoryOptions = {}) => {
 		createCategory,
 		updateCategory,
 		toggleArchiveCategory,
+		refetch: fetchCategories,
 	};
 };

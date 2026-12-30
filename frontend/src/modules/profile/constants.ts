@@ -54,6 +54,29 @@ export const ACCEPTED_AVATAR_TYPES = [
 	"image/webp",
 ] as const;
 
+export const PASSWORD_RULES = [
+	{
+		label: "At least 8 characters",
+		message: "Password must be at least 8 characters",
+		test: (val: string) => val.length >= 8,
+	},
+	{
+		label: "At least one uppercase letter",
+		message: "Password must include at least one uppercase letter",
+		test: (val: string) => /[A-Z]/.test(val),
+	},
+	{
+		label: "At least one lowercase letter",
+		message: "Password must include at least one lowercase letter",
+		test: (val: string) => /[a-z]/.test(val),
+	},
+	{
+		label: "At least one number",
+		message: "Password must include at least one number",
+		test: (val: string) => /\d/.test(val),
+	},
+] as const;
+
 export const INITIAL_PROFILE: IUserProfile = {
 	fullName: "Sarah Chen",
 	email: "sarah.chen@example.com",

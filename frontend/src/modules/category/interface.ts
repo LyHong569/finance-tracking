@@ -34,3 +34,17 @@ export interface ICategoryGroup {
 	parent: ICategoryItem;
 	children: ICategoryItem[];
 }
+
+export interface IApiCategory {
+	id: string;
+	userId: string;
+	parentId: string | null;
+	name: string;
+	type: TCategoryType;
+	icon: string | null;
+	color: string | null;
+	isArchived: boolean;
+	createdAt: string;
+	updatedAt: string;
+	deletedAt: string | null;
+}

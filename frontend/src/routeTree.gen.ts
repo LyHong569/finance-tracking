@@ -9,82 +9,104 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as BudgetsRouteImport } from './routes/budgets'
-import { Route as CategoriesRouteImport } from './routes/categories'
-import { Route as ExchangeRatesRouteImport } from './routes/exchange-rates'
-import { Route as ProfilesRouteImport } from './routes/profiles'
-import { Route as TransactionsRouteImport } from './routes/transactions'
-import { Route as WalletsRouteImport } from './routes/wallets'
+import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as DashboardRouteImport } from './routes/_dashboard'
+import { Route as AuthLoginRouteImport } from './routes/_auth/login'
+import { Route as DashboardIndexRouteImport } from './routes/_dashboard/index'
+import { Route as DashboardBudgetsRouteImport } from './routes/_dashboard/budgets'
+import { Route as DashboardCategoriesRouteImport } from './routes/_dashboard/categories'
+import { Route as DashboardExchangeRatesRouteImport } from './routes/_dashboard/exchange-rates'
+import { Route as DashboardProfilesRouteImport } from './routes/_dashboard/profiles'
+import { Route as DashboardTransactionsRouteImport } from './routes/_dashboard/transactions'
+import { Route as DashboardWalletsRouteImport } from './routes/_dashboard/wallets'
 
-const IndexRoute = IndexRouteImport.update({
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/_dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AuthRoute,
+} as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const BudgetsRoute = BudgetsRouteImport.update({
+const DashboardBudgetsRoute = DashboardBudgetsRouteImport.update({
   id: '/budgets',
   path: '/budgets',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const CategoriesRoute = CategoriesRouteImport.update({
+const DashboardCategoriesRoute = DashboardCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const ExchangeRatesRoute = ExchangeRatesRouteImport.update({
+const DashboardExchangeRatesRoute = DashboardExchangeRatesRouteImport.update({
   id: '/exchange-rates',
   path: '/exchange-rates',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const ProfilesRoute = ProfilesRouteImport.update({
+const DashboardProfilesRoute = DashboardProfilesRouteImport.update({
   id: '/profiles',
   path: '/profiles',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const TransactionsRoute = TransactionsRouteImport.update({
+const DashboardTransactionsRoute = DashboardTransactionsRouteImport.update({
   id: '/transactions',
   path: '/transactions',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => DashboardRoute,
 } as any)
-const WalletsRoute = WalletsRouteImport.update({
+const DashboardWalletsRoute = DashboardWalletsRouteImport.update({
   id: '/wallets',
   path: '/wallets',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => DashboardRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/budgets': typeof BudgetsRoute
-  '/categories': typeof CategoriesRoute
-  '/exchange-rates': typeof ExchangeRatesRoute
-  '/profiles': typeof ProfilesRoute
-  '/transactions': typeof TransactionsRoute
-  '/wallets': typeof WalletsRoute
+  '/': typeof DashboardIndexRoute
+  '/login': typeof AuthLoginRoute
+  '/budgets': typeof DashboardBudgetsRoute
+  '/categories': typeof DashboardCategoriesRoute
+  '/exchange-rates': typeof DashboardExchangeRatesRoute
+  '/profiles': typeof DashboardProfilesRoute
+  '/transactions': typeof DashboardTransactionsRoute
+  '/wallets': typeof DashboardWalletsRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/budgets': typeof BudgetsRoute
-  '/categories': typeof CategoriesRoute
-  '/exchange-rates': typeof ExchangeRatesRoute
-  '/profiles': typeof ProfilesRoute
-  '/transactions': typeof TransactionsRoute
-  '/wallets': typeof WalletsRoute
+  '/': typeof DashboardIndexRoute
+  '/login': typeof AuthLoginRoute
+  '/budgets': typeof DashboardBudgetsRoute
+  '/categories': typeof DashboardCategoriesRoute
+  '/exchange-rates': typeof DashboardExchangeRatesRoute
+  '/profiles': typeof DashboardProfilesRoute
+  '/transactions': typeof DashboardTransactionsRoute
+  '/wallets': typeof DashboardWalletsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/budgets': typeof BudgetsRoute
-  '/categories': typeof CategoriesRoute
-  '/exchange-rates': typeof ExchangeRatesRoute
-  '/profiles': typeof ProfilesRoute
-  '/transactions': typeof TransactionsRoute
-  '/wallets': typeof WalletsRoute
+  '/_auth': typeof AuthRouteWithChildren
+  '/_dashboard': typeof DashboardRouteWithChildren
+  '/_auth/login': typeof AuthLoginRoute
+  '/_dashboard/budgets': typeof DashboardBudgetsRoute
+  '/_dashboard/categories': typeof DashboardCategoriesRoute
+  '/_dashboard/exchange-rates': typeof DashboardExchangeRatesRoute
+  '/_dashboard/profiles': typeof DashboardProfilesRoute
+  '/_dashboard/transactions': typeof DashboardTransactionsRoute
+  '/_dashboard/wallets': typeof DashboardWalletsRoute
+  '/_dashboard/': typeof DashboardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/login'
     | '/budgets'
     | '/categories'
     | '/exchange-rates'
@@ -94,6 +116,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/login'
     | '/budgets'
     | '/categories'
     | '/exchange-rates'
@@ -102,87 +125,135 @@ export interface FileRouteTypes {
     | '/wallets'
   id:
     | '__root__'
-    | '/'
-    | '/budgets'
-    | '/categories'
-    | '/exchange-rates'
-    | '/profiles'
-    | '/transactions'
-    | '/wallets'
+    | '/_auth'
+    | '/_dashboard'
+    | '/_auth/login'
+    | '/_dashboard/budgets'
+    | '/_dashboard/categories'
+    | '/_dashboard/exchange-rates'
+    | '/_dashboard/profiles'
+    | '/_dashboard/transactions'
+    | '/_dashboard/wallets'
+    | '/_dashboard/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  BudgetsRoute: typeof BudgetsRoute
-  CategoriesRoute: typeof CategoriesRoute
-  ExchangeRatesRoute: typeof ExchangeRatesRoute
-  ProfilesRoute: typeof ProfilesRoute
-  TransactionsRoute: typeof TransactionsRoute
-  WalletsRoute: typeof WalletsRoute
+  AuthRoute: typeof AuthRouteWithChildren
+  DashboardRoute: typeof DashboardRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_dashboard': {
+      id: '/_dashboard'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth/login': {
+      id: '/_auth/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_dashboard/': {
+      id: '/_dashboard/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/budgets': {
-      id: '/budgets'
+    '/_dashboard/budgets': {
+      id: '/_dashboard/budgets'
       path: '/budgets'
       fullPath: '/budgets'
-      preLoaderRoute: typeof BudgetsRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof DashboardBudgetsRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/categories': {
-      id: '/categories'
+    '/_dashboard/categories': {
+      id: '/_dashboard/categories'
       path: '/categories'
       fullPath: '/categories'
-      preLoaderRoute: typeof CategoriesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof DashboardCategoriesRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/exchange-rates': {
-      id: '/exchange-rates'
+    '/_dashboard/exchange-rates': {
+      id: '/_dashboard/exchange-rates'
       path: '/exchange-rates'
       fullPath: '/exchange-rates'
-      preLoaderRoute: typeof ExchangeRatesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof DashboardExchangeRatesRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/profiles': {
-      id: '/profiles'
+    '/_dashboard/profiles': {
+      id: '/_dashboard/profiles'
       path: '/profiles'
       fullPath: '/profiles'
-      preLoaderRoute: typeof ProfilesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof DashboardProfilesRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/transactions': {
-      id: '/transactions'
+    '/_dashboard/transactions': {
+      id: '/_dashboard/transactions'
       path: '/transactions'
       fullPath: '/transactions'
-      preLoaderRoute: typeof TransactionsRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof DashboardTransactionsRouteImport
+      parentRoute: typeof DashboardRoute
     }
-    '/wallets': {
-      id: '/wallets'
+    '/_dashboard/wallets': {
+      id: '/_dashboard/wallets'
       path: '/wallets'
       fullPath: '/wallets'
-      preLoaderRoute: typeof WalletsRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof DashboardWalletsRouteImport
+      parentRoute: typeof DashboardRoute
     }
   }
 }
 
+interface AuthRouteChildren {
+  AuthLoginRoute: typeof AuthLoginRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthLoginRoute: AuthLoginRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
+interface DashboardRouteChildren {
+  DashboardBudgetsRoute: typeof DashboardBudgetsRoute
+  DashboardCategoriesRoute: typeof DashboardCategoriesRoute
+  DashboardExchangeRatesRoute: typeof DashboardExchangeRatesRoute
+  DashboardProfilesRoute: typeof DashboardProfilesRoute
+  DashboardTransactionsRoute: typeof DashboardTransactionsRoute
+  DashboardWalletsRoute: typeof DashboardWalletsRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+}
+
+const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardBudgetsRoute: DashboardBudgetsRoute,
+  DashboardCategoriesRoute: DashboardCategoriesRoute,
+  DashboardExchangeRatesRoute: DashboardExchangeRatesRoute,
+  DashboardProfilesRoute: DashboardProfilesRoute,
+  DashboardTransactionsRoute: DashboardTransactionsRoute,
+  DashboardWalletsRoute: DashboardWalletsRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+}
+
+const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
+  DashboardRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  BudgetsRoute: BudgetsRoute,
-  CategoriesRoute: CategoriesRoute,
-  ExchangeRatesRoute: ExchangeRatesRoute,
-  ProfilesRoute: ProfilesRoute,
-  TransactionsRoute: TransactionsRoute,
-  WalletsRoute: WalletsRoute,
+  AuthRoute: AuthRouteWithChildren,
+  DashboardRoute: DashboardRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

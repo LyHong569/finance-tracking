@@ -1,11 +1,20 @@
 import dayjs from "dayjs";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { CATEGORIES } from "@/modules/category/constants";
+import { api } from "@/lib/api";
+import { mapApiCategory } from "@/modules/category/hooks/use-category";
+import type { IApiCategory, ICategoryItem } from "@/modules/category/interface";
+import type { IApiTransaction } from "@/modules/transactions/interface";
+import { getErrorMessage } from "@/utils/errors";
 
-import { BUDGETS, getBudgetHealth, isBudgetExpired } from "../constants";
+import {
+	getBudgetHealth,
+	getCurrentPeriodWindow,
+	isBudgetExpired,
+} from "../constants";
 import type {
+	IApiBudget,
 	IBudgetItem,
 	IBudgetStats,
 	TBudgetLifecycle,
@@ -13,14 +22,66 @@ import type {
 } from "../interface";
 import type { BudgetFormOutput } from "./use-budget-form";
 
-interface IUseBudgetOptions {
-	initialData?: IBudgetItem[];
-}
+export const computeBudgetSpent = (
+	budget: Pick<IBudgetItem, "period" | "startDate" | "endDate" | "categoryId">,
+	transactions: IApiTransaction[],
+	categoryParentMap: Map<string, string | null>,
+): number => {
+	const window = getCurrentPeriodWindow(budget);
+	let total = 0;
 
-export const useBudget = (options: IUseBudgetOptions = {}) => {
-	const { initialData = BUDGETS } = options;
+	for (const tx of transactions) {
+		if (tx.type !== "expense") continue;
+		const txDate = dayjs(tx.createdAt).format("YYYY-MM-DD");
+		if (txDate < window.startDate || txDate > window.endDate) continue;
 
-	const [budgets, setBudgets] = useState<IBudgetItem[]>(initialData);
+		if (budget.categoryId) {
+			const parentId = tx.categoryId
+				? (categoryParentMap.get(tx.categoryId) ?? null)
+				: null;
+			if (
+				tx.categoryId !== budget.categoryId &&
+				parentId !== budget.categoryId
+			) {
+				continue;
+			}
+		}
+
+		total += Number(tx.baseAmount);
+	}
+
+	return Math.round(total * 100) / 100;
+};
+
+const toBudgetItem = (
+	budget: IApiBudget,
+	categoryMap: Map<string, ICategoryItem>,
+	categoryParentMap: Map<string, string | null>,
+	expenseTransactions: IApiTransaction[],
+): IBudgetItem => ({
+	id: budget.id,
+	name: budget.name,
+	categoryId: budget.categoryId,
+	categoryName: budget.categoryId
+		? (categoryMap.get(budget.categoryId)?.name ?? null)
+		: null,
+	amount: Number(budget.amount),
+	spent: computeBudgetSpent(budget, expenseTransactions, categoryParentMap),
+	period: budget.period,
+	startDate: budget.startDate,
+	endDate: budget.endDate,
+});
+
+export const useBudget = () => {
+	const [rawBudgets, setRawBudgets] = useState<IApiBudget[]>([]);
+	const [expenseCategories, setExpenseCategories] = useState<ICategoryItem[]>(
+		[],
+	);
+	const [expenseTransactions, setExpenseTransactions] = useState<
+		IApiTransaction[]
+	>([]);
+	const [isLoading, setIsLoading] = useState(true);
+
 	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
 		null,
@@ -30,13 +91,44 @@ export const useBudget = (options: IUseBudgetOptions = {}) => {
 	const [selectedLifecycle, setSelectedLifecycle] =
 		useState<TBudgetLifecycle>("active");
 
-	const expenseCategories = useMemo(
-		() =>
-			CATEGORIES.filter(
-				(category) => category.type === "expense" && !category.isArchived,
-			),
-		[],
-	);
+	const fetchData = useCallback(async (signal?: AbortSignal) => {
+		setIsLoading(true);
+		try {
+			const [budgetsRes, categoriesRes, txRes] = await Promise.all([
+				api.getPaginated<IApiBudget>("/api/budgets", { limit: 100 }, signal),
+				api.get<IApiCategory[]>("/api/categories", { type: "expense" }, signal),
+				api.getPaginated<IApiTransaction>(
+					"/api/transactions",
+					{ type: "expense", limit: 100 },
+					signal,
+				),
+			]);
+			setRawBudgets(budgetsRes.data);
+			setExpenseCategories(categoriesRes.map(mapApiCategory));
+			setExpenseTransactions(txRes.data);
+		} catch (error) {
+			if (error instanceof DOMException && error.name === "AbortError") return;
+			toast.error(getErrorMessage(error, "Failed to load budgets"));
+		} finally {
+			if (!signal?.aborted) setIsLoading(false);
+		}
+	}, []);
+
+	useEffect(() => {
+		const controller = new AbortController();
+		void fetchData(controller.signal);
+		return () => controller.abort();
+	}, [fetchData]);
+
+	const budgets = useMemo<IBudgetItem[]>(() => {
+		const categoryMap = new Map(expenseCategories.map((c) => [c.id, c]));
+		const categoryParentMap = new Map(
+			expenseCategories.map((c) => [c.id, c.parentId]),
+		);
+		return rawBudgets.map((b) =>
+			toBudgetItem(b, categoryMap, categoryParentMap, expenseTransactions),
+		);
+	}, [rawBudgets, expenseCategories, expenseTransactions]);
 
 	const lifecycleCounts = useMemo(
 		() =>
@@ -128,70 +220,62 @@ export const useBudget = (options: IUseBudgetOptions = {}) => {
 		selectedLifecycle,
 	]);
 
-	const resolveCategoryName = useCallback(
-		(categoryId: string | null) => {
-			if (!categoryId) return null;
-			return (
-				expenseCategories.find((cat) => cat.id === categoryId)?.name ?? null
-			);
-		},
-		[expenseCategories],
-	);
-
-	const createBudget = useCallback(
-		(values: BudgetFormOutput) => {
-			const created: IBudgetItem = {
-				id: `budget-${Date.now()}`,
+	const createBudget = useCallback(async (values: BudgetFormOutput) => {
+		try {
+			const created = await api.post<IApiBudget>("/api/budgets", {
 				name: values.name,
-				categoryId: values.categoryId,
-				categoryName: resolveCategoryName(values.categoryId),
-				amount: values.amount,
-				spent: 0,
+				amount: String(values.amount),
 				period: values.period,
 				startDate: values.startDate,
-				endDate: values.endDate || null,
-			};
-			setBudgets((prev) => [created, ...prev]);
+				...(values.categoryId ? { categoryId: values.categoryId } : {}),
+				...(values.endDate ? { endDate: values.endDate } : {}),
+			});
+			setRawBudgets((prev) => [created, ...prev]);
 			toast.success(`${created.name} budget created`);
-		},
-		[resolveCategoryName],
-	);
+			return true;
+		} catch (error) {
+			toast.error(getErrorMessage(error, "Failed to create budget"));
+			return false;
+		}
+	}, []);
 
 	const updateBudget = useCallback(
-		(id: string, values: BudgetFormOutput) => {
-			setBudgets((prev) =>
-				prev.map((budget) =>
-					budget.id === id
-						? {
-								...budget,
-								name: values.name,
-								categoryId: values.categoryId,
-								categoryName: resolveCategoryName(values.categoryId),
-								amount: values.amount,
-								period: values.period,
-								startDate: values.startDate,
-								endDate: values.endDate || null,
-							}
-						: budget,
-				),
-			);
-			toast.success(`${values.name} budget updated`);
+		async (id: string, values: BudgetFormOutput) => {
+			try {
+				const updated = await api.patch<IApiBudget>(`/api/budgets/${id}`, {
+					name: values.name,
+					amount: String(values.amount),
+					period: values.period,
+					startDate: values.startDate,
+					...(values.categoryId ? { categoryId: values.categoryId } : {}),
+					...(values.endDate ? { endDate: values.endDate } : {}),
+				});
+				setRawBudgets((prev) =>
+					prev.map((budget) => (budget.id === id ? updated : budget)),
+				);
+				toast.success(`${updated.name} budget updated`);
+				return true;
+			} catch (error) {
+				toast.error(getErrorMessage(error, "Failed to update budget"));
+				return false;
+			}
 		},
-		[resolveCategoryName],
+		[],
 	);
 
-	const deleteBudget = useCallback((budget: IBudgetItem) => {
-		setBudgets((prev) => prev.filter((item) => item.id !== budget.id));
-		toast.success(`${budget.name} budget removed`, {
-			action: {
-				label: "Undo",
-				onClick: () => setBudgets((prev) => [budget, ...prev]),
-			},
-		});
+	const deleteBudget = useCallback(async (budget: IBudgetItem) => {
+		try {
+			await api.delete(`/api/budgets/${budget.id}`);
+			setRawBudgets((prev) => prev.filter((item) => item.id !== budget.id));
+			toast.success(`${budget.name} budget removed`);
+		} catch (error) {
+			toast.error(getErrorMessage(error, "Failed to remove budget"));
+		}
 	}, []);
 
 	return {
 		budgets,
+		isLoading,
 		expenseCategories,
 		searchQuery,
 		selectedCategoryId,
@@ -207,5 +291,6 @@ export const useBudget = (options: IUseBudgetOptions = {}) => {
 		createBudget,
 		updateBudget,
 		deleteBudget,
+		refetch: fetchData,
 	};
 };

@@ -72,15 +72,14 @@ export default function BudgetPage() {
 		setDrawerState(null);
 	};
 
-	const handleFormSubmit = (values: BudgetFormOutput) => {
+	const handleFormSubmit = async (values: BudgetFormOutput) => {
 		if (!drawerState || drawerState.mode === "history") return;
 
-		if (drawerState.mode === "edit") {
-			updateBudget(drawerState.budget.id, values);
-		} else {
-			createBudget(values);
-		}
-		setDrawerState(null);
+		const ok =
+			drawerState.mode === "edit"
+				? await updateBudget(drawerState.budget.id, values)
+				: await createBudget(values);
+		if (ok) setDrawerState(null);
 	};
 
 	const isEditing = drawerState?.mode === "edit";

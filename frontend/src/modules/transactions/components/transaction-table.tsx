@@ -1,10 +1,11 @@
 import {
 	IconArrowDownLeft,
+	IconArrowsLeftRight,
 	IconArrowUpRight,
 	IconChevronLeft,
 	IconChevronRight,
-	IconDotsVertical,
 	IconReceipt,
+	IconTrash,
 	IconWallet,
 } from "@tabler/icons-react";
 import { cn } from "cn";
@@ -19,6 +20,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import { formatCurrencyAmount } from "@/utils/format-currency-amount";
 
 import type { Transaction } from "../interface";
 
@@ -26,12 +28,14 @@ interface Props {
 	transactions: Transaction[];
 	hasActiveFilters: boolean;
 	onReset: () => void;
+	onDelete?: (tx: Transaction) => void;
 }
 
 export const TransactionTable: React.FC<Props> = ({
 	transactions,
 	hasActiveFilters,
 	onReset,
+	onDelete,
 }) => {
 	return (
 		<Table>
@@ -50,6 +54,11 @@ export const TransactionTable: React.FC<Props> = ({
 					transactions.map((tx) => {
 						const CategoryIcon = tx.icon;
 						const isIncome = tx.type === "income";
+						const isTransfer = tx.type === "transfer";
+						const formattedAmount = formatCurrencyAmount(
+							tx.amount,
+							tx.currency,
+						);
 
 						return (
 							<TableRow key={tx.id} className="group">
@@ -70,7 +79,7 @@ export const TransactionTable: React.FC<Props> = ({
 												{tx.category}
 											</span>
 											<span className="mt-0.5 text-neutral text-xs">
-												{tx.id}
+												{tx.no}
 											</span>
 										</div>
 									</div>
@@ -105,19 +114,24 @@ export const TransactionTable: React.FC<Props> = ({
 								</TableCell>
 
 								<TableCell className="text-right">
-									<div className="inline-flex items-center justify-end gap-1 font-semibold text-sm">
+									<div className="inline-flex items-center justify-end gap-1 font-semibold text-sm tabular-nums">
 										{isIncome ? (
 											<>
 												<IconArrowDownLeft className="size-4 text-primary" />
-												<span className="text-primary">
-													+${tx.amount.toFixed(2)}
+												<span className="text-primary">+{formattedAmount}</span>
+											</>
+										) : isTransfer ? (
+											<>
+												<IconArrowsLeftRight className="size-4 text-neutral" />
+												<span className="text-foreground">
+													{formattedAmount}
 												</span>
 											</>
 										) : (
 											<>
 												<IconArrowUpRight className="size-4 text-neutral" />
 												<span className="text-foreground">
-													-${tx.amount.toFixed(2)}
+													-{formattedAmount}
 												</span>
 											</>
 										)}
@@ -125,14 +139,18 @@ export const TransactionTable: React.FC<Props> = ({
 								</TableCell>
 
 								<TableCell className="pr-4 text-right">
-									<Button
-										variant="ghost"
-										size="icon"
-										className="size-8 text-neutral opacity-60 transition-opacity hover:text-foreground group-hover:opacity-100"
-									>
-										<IconDotsVertical className="size-4" />
-										<span className="sr-only">Actions</span>
-									</Button>
+									{onDelete && (
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon"
+											onClick={() => onDelete(tx)}
+											className="size-8 text-neutral opacity-60 transition-opacity hover:text-destructive group-hover:opacity-100"
+										>
+											<IconTrash className="size-4" />
+											<span className="sr-only">Delete</span>
+										</Button>
+									)}
 								</TableCell>
 							</TableRow>
 						);
@@ -190,7 +208,8 @@ export const TransactionPagination: React.FC<TransactionPaginationProps> = ({
 				to{" "}
 				<span className="font-semibold text-foreground">
 					{Math.min(currentPage * itemsPerPage, totalItems)}
-				</span>
+				</span>{" "}
+				of <span className="font-semibold text-foreground">{totalItems}</span>
 			</div>
 
 			<ButtonGroup>

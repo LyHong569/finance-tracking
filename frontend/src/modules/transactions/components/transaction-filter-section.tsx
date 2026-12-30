@@ -14,15 +14,19 @@ import {
 } from "@/components/ui/select";
 
 import { TRANSACTION_TYPE_FILTERS } from "../constants";
-import type { ITransactionTypeFilter } from "../interface";
+import type {
+	CategoryOption,
+	ITransactionTypeFilter,
+	WalletOption,
+} from "../interface";
 
 interface Props {
 	searchQuery: string;
 	onSearchChange: (value: string) => void;
-	categories: string[];
+	categories: CategoryOption[];
 	selectedCategory: string | null;
 	onCategoryChange: (value: string | null) => void;
-	wallets: string[];
+	wallets: WalletOption[];
 	selectedWallet: string | null;
 	onWalletChange: (value: string | null) => void;
 	selectedType: ITransactionTypeFilter;
@@ -47,13 +51,23 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 		onReset,
 	} = props;
 
+	const categoryItems = [
+		{ label: "All Categories", value: "all" },
+		...categories.map((cat) => ({ label: cat.name, value: cat.id })),
+	];
+
+	const walletItems = [
+		{ label: "All Wallets", value: "all" },
+		...wallets.map((w) => ({ label: w.name, value: w.id })),
+	];
+
 	return (
 		<div className="rounded-xl border border-border bg-card p-4">
 			<div className="flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
 				<div className="relative max-w-md flex-1">
 					<IconSearch className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral" />
 					<Input
-						placeholder="Search by note, category, or ID..."
+						placeholder="Search by note or transaction no..."
 						value={searchQuery}
 						onChange={(e) => onSearchChange(e.target.value)}
 						className="bg-background pl-9"
@@ -71,6 +85,7 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 
 				<div className="flex flex-wrap items-center gap-2.5">
 					<Select
+						items={categoryItems}
 						value={selectedCategory ?? "all"}
 						onValueChange={(val) =>
 							onCategoryChange(val === "all" ? null : (val as string))
@@ -80,15 +95,17 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 							<SelectValue placeholder="All Categories" />
 						</SelectTrigger>
 						<SelectContent>
+							<SelectItem value="all">All Categories</SelectItem>
 							{categories.map((cat) => (
-								<SelectItem key={cat} value={cat}>
-									{cat === "all" ? "All Categories" : cat}
+								<SelectItem key={cat.id} value={cat.id}>
+									{cat.name}
 								</SelectItem>
 							))}
 						</SelectContent>
 					</Select>
 
 					<Select
+						items={walletItems}
 						value={selectedWallet ?? "all"}
 						onValueChange={(val) =>
 							onWalletChange(val === "all" ? null : (val as string))
@@ -98,9 +115,10 @@ export const TransactionFilterSection: React.FC<Props> = (props) => {
 							<SelectValue placeholder="All Wallets" />
 						</SelectTrigger>
 						<SelectContent>
+							<SelectItem value="all">All Wallets</SelectItem>
 							{wallets.map((wallet) => (
-								<SelectItem key={wallet} value={wallet}>
-									{wallet === "all" ? "All Wallets" : wallet}
+								<SelectItem key={wallet.id} value={wallet.id}>
+									{wallet.name}
 								</SelectItem>
 							))}
 						</SelectContent>

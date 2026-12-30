@@ -1,33 +1,58 @@
 import type React from "react";
 
 import type { TRANSACTION_TYPES } from "@/configs/data";
+import type { TCategoryType, TCurrencyCode } from "@/types/interface";
 
 export type ITransactionType = (typeof TRANSACTION_TYPES)[number];
 export type ITransactionTypeFilter = "all" | ITransactionType;
 
 export interface CategoryOption {
-	id: number;
+	id: string;
 	name: string;
 	icon: React.ComponentType<{ className?: string; stroke?: number }>;
-	defaultType: "income" | "expense";
+	defaultType: TCategoryType;
 }
 
 export interface WalletOption {
-	id: number;
+	id: string;
 	name: string;
 	type: string;
+	currency: TCurrencyCode;
 }
 
 export interface Transaction {
 	id: string;
+	no: string;
 	category: string;
-	categoryId?: number;
+	categoryId: string | null;
 	icon: React.ComponentType<{ className?: string; stroke?: number }>;
 	wallet: string;
-	walletId?: number;
+	walletId: string;
+	destinationWallet?: string;
 	walletType: string;
 	date: string;
 	amount: number;
-	type: "income" | "expense";
+	baseAmount: number;
+	currency: TCurrencyCode;
+	type: ITransactionType;
 	note: string;
+}
+
+export interface IApiTransaction {
+	id: string;
+	userId: string;
+	no: string;
+	type: "income" | "expense" | "transfer";
+	walletId: string;
+	destinationWalletId: string | null;
+	categoryId: string | null;
+	amount: string;
+	currency: TCurrencyCode;
+	destinationAmount: string | null;
+	exchangeRate: string;
+	baseAmount: string;
+	note: string | null;
+	createdAt: string;
+	updatedAt: string;
+	deletedAt: string | null;
 }

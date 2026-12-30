@@ -72,15 +72,14 @@ export default function CategoryPage() {
 		setDrawerState(null);
 	};
 
-	const handleFormSubmit = (values: CategoryFormOutput) => {
+	const handleFormSubmit = async (values: CategoryFormOutput) => {
 		if (!drawerState) return;
 
-		if (drawerState.mode === "edit") {
-			updateCategory(drawerState.category.id, values);
-		} else {
-			createCategory(values);
-		}
-		setDrawerState(null);
+		const ok =
+			drawerState.mode === "edit"
+				? await updateCategory(drawerState.category.id, values)
+				: await createCategory(values);
+		if (ok) setDrawerState(null);
 	};
 
 	const formDefaultValues: Partial<CategoryFormInput> | undefined = drawerState

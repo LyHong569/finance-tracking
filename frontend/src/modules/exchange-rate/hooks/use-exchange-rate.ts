@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 
-import { api } from "@/lib/api";
 import type { TCurrencyCode } from "@/types/interface";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -10,7 +9,10 @@ import type {
 	IExchangeRateItem,
 	IExchangeRateSummary,
 } from "../interface";
+import { useDeleteExchangeRate } from "./use-delete-exchange-rate";
 import type { ExchangeRateFormOutput } from "./use-exchange-rate-form";
+import { useGetExchangeRateList } from "./use-get-exchange-rate-list";
+import { useSaveExchangeRate } from "./use-save-exchange-rate";
 
 const getPairKey = (baseCode: TCurrencyCode, quoteCode: TCurrencyCode) =>
 	`${baseCode}/${quoteCode}`;
@@ -27,31 +29,25 @@ export const mapApiExchangeRate = (
 });
 
 export const useExchangeRate = () => {
-	const [rates, setRates] = useState<IExchangeRateItem[]>([]);
-	const [isLoading, setIsLoading] = useState(true);
-
-	const fetchRates = useCallback(async (signal?: AbortSignal) => {
-		setIsLoading(true);
-		try {
-			const res = await api.getPaginated<IApiExchangeRate>(
-				"/api/exchange-rates",
-				{ limit: 100 },
-				signal,
-			);
-			setRates(res.data.map(mapApiExchangeRate));
-		} catch (error) {
-			if (error instanceof DOMException && error.name === "AbortError") return;
-			toast.error(getErrorMessage(error, "Failed to load exchange rates"));
-		} finally {
-			if (!signal?.aborted) setIsLoading(false);
-		}
-	}, []);
+	const exchangeRatesQuery = useGetExchangeRateList({ limit: 100 });
+	const saveExchangeRateMutation = useSaveExchangeRate();
+	const deleteExchangeRateMutation = useDeleteExchangeRate();
 
 	useEffect(() => {
-		const controller = new AbortController();
-		void fetchRates(controller.signal);
-		return () => controller.abort();
-	}, [fetchRates]);
+		if (exchangeRatesQuery.error) {
+			toast.error(
+				getErrorMessage(
+					exchangeRatesQuery.error,
+					"Failed to load exchange rates",
+				),
+			);
+		}
+	}, [exchangeRatesQuery.error]);
+
+	const rates = useMemo(
+		() => (exchangeRatesQuery.data?.data ?? []).map(mapApiExchangeRate),
+		[exchangeRatesQuery.data],
+	);
 
 	const sortedRates = useMemo(
 		() =>
@@ -112,38 +108,39 @@ export const useExchangeRate = () => {
 		[pairSummaries],
 	);
 
-	const createRate = useCallback(async (values: ExchangeRateFormOutput) => {
-		try {
-			const created = await api.post<IApiExchangeRate>("/api/exchange-rates", {
-				baseCode: values.baseCode,
-				quoteCode: values.quoteCode,
-				rate: String(values.rate),
-				effectiveDate: values.effectiveDate,
-			});
-			const item = mapApiExchangeRate(created);
-			setRates((prev) => [item, ...prev]);
-			toast.success(
-				`${values.baseCode} / ${values.quoteCode} rate added for ${values.effectiveDate}`,
-			);
-			return true;
-		} catch (error) {
-			toast.error(getErrorMessage(error, "Failed to add exchange rate"));
-			return false;
-		}
-	}, []);
+	const createRate = useCallback(
+		async (values: ExchangeRateFormOutput) => {
+			try {
+				await saveExchangeRateMutation.mutateAsync({
+					body: {
+						baseCode: values.baseCode,
+						quoteCode: values.quoteCode,
+						rate: String(values.rate),
+						effectiveDate: values.effectiveDate,
+					},
+				});
+				toast.success(
+					`${values.baseCode} / ${values.quoteCode} rate added for ${values.effectiveDate}`,
+				);
+				return true;
+			} catch (error) {
+				toast.error(getErrorMessage(error, "Failed to add exchange rate"));
+				return false;
+			}
+		},
+		[saveExchangeRateMutation],
+	);
 
 	const updateRate = useCallback(
 		async (id: string, values: ExchangeRateFormOutput) => {
 			try {
-				const updated = await api.patch<IApiExchangeRate>(
-					`/api/exchange-rates/${id}`,
-					{
+				await saveExchangeRateMutation.mutateAsync({
+					id,
+					body: {
 						rate: String(values.rate),
 						effectiveDate: values.effectiveDate,
 					},
-				);
-				const item = mapApiExchangeRate(updated);
-				setRates((prev) => prev.map((r) => (r.id === id ? item : r)));
+				});
 				toast.success(`${values.baseCode} / ${values.quoteCode} rate updated`);
 				return true;
 			} catch (error) {
@@ -151,30 +148,32 @@ export const useExchangeRate = () => {
 				return false;
 			}
 		},
-		[],
+		[saveExchangeRateMutation],
 	);
 
-	const deleteRate = useCallback(async (rate: IExchangeRateItem) => {
-		try {
-			await api.delete(`/api/exchange-rates/${rate.id}`);
-			setRates((prev) => prev.filter((item) => item.id !== rate.id));
-			toast.success(
-				`${rate.baseCode} / ${rate.quoteCode} (${rate.effectiveDate}) removed`,
-			);
-		} catch (error) {
-			toast.error(getErrorMessage(error, "Failed to remove exchange rate"));
-		}
-	}, []);
+	const deleteRate = useCallback(
+		async (rate: IExchangeRateItem) => {
+			try {
+				await deleteExchangeRateMutation.mutateAsync(rate.id);
+				toast.success(
+					`${rate.baseCode} / ${rate.quoteCode} (${rate.effectiveDate}) removed`,
+				);
+			} catch (error) {
+				toast.error(getErrorMessage(error, "Failed to remove exchange rate"));
+			}
+		},
+		[deleteExchangeRateMutation],
+	);
 
 	return {
 		rates: sortedRates,
-		isLoading,
+		isLoading: exchangeRatesQuery.isLoading,
 		pairSummaries,
 		activeRateIds,
 		getActiveRate,
 		createRate,
 		updateRate,
 		deleteRate,
-		refetch: fetchRates,
+		refetch: exchangeRatesQuery.refetch,
 	};
 };

@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { api } from "@/lib/api";
 import type { TRecordStatus } from "@/types/interface";
 import { getErrorMessage } from "@/utils/errors";
 import { formatCurrencyAmount } from "@/utils/format-currency-amount";
 
 import { WALLET_TYPE_CONFIG } from "../constants";
 import type { IApiWallet, IWalletItem, IWalletTypeFilter } from "../interface";
+import { useGetWalletList } from "./use-get-wallet-list";
+import { useSaveWallet } from "./use-save-wallet";
 import type { WalletFormOutput } from "./use-wallet-form";
 
 export const mapApiWallet = (wallet: IApiWallet): IWalletItem => {
@@ -28,33 +29,24 @@ export const mapApiWallet = (wallet: IApiWallet): IWalletItem => {
 };
 
 export const useWallet = () => {
-	const [wallets, setWallets] = useState<IWalletItem[]>([]);
-	const [isLoading, setIsLoading] = useState(true);
 	const [selectedType, setSelectedType] = useState<IWalletTypeFilter>("all");
 	const [selectedStatus, setSelectedStatus] = useState<TRecordStatus>("active");
 
-	const fetchWallets = useCallback(async (signal?: AbortSignal) => {
-		setIsLoading(true);
-		try {
-			const rows = await api.get<IApiWallet[]>(
-				"/api/wallets",
-				{ includeArchived: true },
-				signal,
-			);
-			setWallets(rows.map(mapApiWallet));
-		} catch (error) {
-			if (error instanceof DOMException && error.name === "AbortError") return;
-			toast.error(getErrorMessage(error, "Failed to load wallets"));
-		} finally {
-			if (!signal?.aborted) setIsLoading(false);
-		}
-	}, []);
+	const walletsQuery = useGetWalletList({ includeArchived: true });
+	const saveWalletMutation = useSaveWallet();
 
 	useEffect(() => {
-		const controller = new AbortController();
-		void fetchWallets(controller.signal);
-		return () => controller.abort();
-	}, [fetchWallets]);
+		if (walletsQuery.error) {
+			toast.error(
+				getErrorMessage(walletsQuery.error, "Failed to load wallets"),
+			);
+		}
+	}, [walletsQuery.error]);
+
+	const wallets = useMemo(
+		() => (walletsQuery.data ?? []).map(mapApiWallet),
+		[walletsQuery.data],
+	);
 
 	const statusCounts = useMemo(
 		() =>
@@ -79,75 +71,66 @@ export const useWallet = () => {
 		[wallets, selectedType, selectedStatus],
 	);
 
-	const createWallet = useCallback(async (values: WalletFormOutput) => {
-		try {
-			const created = await api.post<IApiWallet>("/api/wallets", {
-				name: values.name,
-				type: values.type,
-				currency: values.currency,
-				openingBalance: String(values.openingBalance),
-				...(values.provider ? { provider: values.provider } : {}),
-			});
-			const item = mapApiWallet(created);
-			setWallets((prev) =>
-				[...prev, item].sort((a, b) => a.title.localeCompare(b.title)),
-			);
-			toast.success(`${item.title} created`);
-			return true;
-		} catch (error) {
-			toast.error(getErrorMessage(error, "Failed to create wallet"));
-			return false;
-		}
-	}, []);
+	const createWallet = useCallback(
+		async (values: WalletFormOutput) => {
+			try {
+				const created = await saveWalletMutation.mutateAsync({
+					body: {
+						name: values.name,
+						type: values.type,
+						currency: values.currency,
+						openingBalance: String(values.openingBalance),
+						...(values.provider ? { provider: values.provider } : {}),
+					},
+				});
+				toast.success(`${created.name} created`);
+				return true;
+			} catch (error) {
+				toast.error(getErrorMessage(error, "Failed to create wallet"));
+				return false;
+			}
+		},
+		[saveWalletMutation],
+	);
 
 	const updateWallet = useCallback(
 		async (id: string, values: WalletFormOutput) => {
 			try {
-				const updated = await api.patch<IApiWallet>(`/api/wallets/${id}`, {
-					name: values.name,
-					type: values.type,
-					openingBalance: String(values.openingBalance),
-					...(values.provider !== undefined
-						? { provider: values.provider }
-						: {}),
+				const updated = await saveWalletMutation.mutateAsync({
+					id,
+					body: {
+						name: values.name,
+						type: values.type,
+						openingBalance: String(values.openingBalance),
+						...(values.provider !== undefined
+							? { provider: values.provider }
+							: {}),
+					},
 				});
-				const item = mapApiWallet(updated);
-				setWallets((prev) => prev.map((w) => (w.id === id ? item : w)));
-				toast.success(`${item.title} updated`);
+				toast.success(`${updated.name} updated`);
 				return true;
 			} catch (error) {
 				toast.error(getErrorMessage(error, "Failed to update wallet"));
 				return false;
 			}
 		},
-		[],
+		[saveWalletMutation],
 	);
 
 	const persistArchiveStatus = useCallback(
-		async (
-			id: string,
-			nextStatus: TRecordStatus,
-			revertStatus: TRecordStatus,
-		) => {
-			setWallets((prev) =>
-				prev.map((w) => (w.id === id ? { ...w, status: nextStatus } : w)),
-			);
+		async (id: string, nextStatus: TRecordStatus) => {
 			try {
-				const updated = await api.patch<IApiWallet>(`/api/wallets/${id}`, {
-					isArchived: nextStatus === "archived",
+				await saveWalletMutation.mutateAsync({
+					id,
+					body: { isArchived: nextStatus === "archived" },
 				});
-				const item = mapApiWallet(updated);
-				setWallets((prev) => prev.map((w) => (w.id === id ? item : w)));
 				return true;
 			} catch (error) {
-				setWallets((prev) =>
-					prev.map((w) => (w.id === id ? { ...w, status: revertStatus } : w)),
-				);
 				toast.error(getErrorMessage(error, "Failed to update wallet status"));
 				return false;
 			}
 		},
-		[],
+		[saveWalletMutation],
 	);
 
 	const toggleArchiveWallet = useCallback(
@@ -156,11 +139,7 @@ export const useWallet = () => {
 			const nextStatus: TRecordStatus =
 				previousStatus === "active" ? "archived" : "active";
 
-			const ok = await persistArchiveStatus(
-				wallet.id,
-				nextStatus,
-				previousStatus,
-			);
+			const ok = await persistArchiveStatus(wallet.id, nextStatus);
 			if (!ok) return;
 
 			const actionLabel = nextStatus === "archived" ? "archived" : "restored";
@@ -168,7 +147,7 @@ export const useWallet = () => {
 				action: {
 					label: "Undo",
 					onClick: () => {
-						void persistArchiveStatus(wallet.id, previousStatus, nextStatus);
+						void persistArchiveStatus(wallet.id, previousStatus);
 					},
 				},
 			});
@@ -178,7 +157,7 @@ export const useWallet = () => {
 
 	return {
 		wallets,
-		isLoading,
+		isLoading: walletsQuery.isLoading,
 		selectedType,
 		selectedStatus,
 		statusCounts,
@@ -188,6 +167,6 @@ export const useWallet = () => {
 		createWallet,
 		updateWallet,
 		toggleArchiveWallet,
-		refetch: fetchWallets,
+		refetch: walletsQuery.refetch,
 	};
 };

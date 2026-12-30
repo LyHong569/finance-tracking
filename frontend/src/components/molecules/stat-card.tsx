@@ -30,7 +30,7 @@ export const StatCard: React.FC<StatCardProps> = ({
 			<h5 className="m-0 font-medium text-2xl text-foreground">{value}</h5>
 			<span
 				className={cn(
-					"font-light text-xs uppercase tracking-wider",
+					"font-light text-xs tracking-wider",
 					isUpTrending ? "text-primary" : "text-error",
 				)}
 			>

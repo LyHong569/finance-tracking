@@ -6,25 +6,24 @@ import {
 	IconWallet,
 } from "@tabler/icons-react";
 import dayjs from "dayjs";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { toast } from "sonner";
 
 import type { StatCardProps } from "@/components/molecules/stat-card";
-import { api } from "@/lib/api";
 import { getBudgetHealth, isBudgetExpired } from "@/modules/budget/constants";
 import { computeBudgetSpent } from "@/modules/budget/hooks/use-budget";
-import type { IApiBudget } from "@/modules/budget/interface";
+import { useGetBudgetList } from "@/modules/budget/hooks/use-get-budget-list";
 import { CATEGORY_ICON_MAP } from "@/modules/category/constants";
-import type {
-	IApiCategory,
-	TCategoryIconKey,
-} from "@/modules/category/interface";
-import type { IApiExchangeRate } from "@/modules/exchange-rate/interface";
-import type { IApiUserSettings } from "@/modules/profile/interface";
+import { useGetCategoryList } from "@/modules/category/hooks/use-get-category-list";
+import type { TCategoryIconKey } from "@/modules/category/interface";
+import { useGetExchangeRateList } from "@/modules/exchange-rate/hooks/use-get-exchange-rate-list";
+import { useGetUserSettings } from "@/modules/profile/hooks/use-get-user-settings";
+import { useGetTransactionList } from "@/modules/transactions/hooks/use-get-transaction-list";
 import type { IApiTransaction } from "@/modules/transactions/interface";
-import type { IApiWallet } from "@/modules/wallet/interface";
+import { useGetWalletList } from "@/modules/wallet/hooks/use-get-wallet-list";
 import type { TCurrencyCode } from "@/types/interface";
 import { getErrorMessage } from "@/utils/errors";
+import { resolveLatestRate } from "@/utils/exchange-rate";
 import { formatCurrencyAmount } from "@/utils/format-currency-amount";
 
 import type {
@@ -35,24 +34,6 @@ import type {
 	OverviewWallet,
 	RecentTransaction,
 } from "../interface";
-
-const resolveLatestRate = (
-	from: TCurrencyCode,
-	to: TCurrencyCode,
-	rates: IApiExchangeRate[],
-): number | null => {
-	if (from === to) return 1;
-	const sorted = [...rates].sort((a, b) =>
-		b.effectiveDate.localeCompare(a.effectiveDate),
-	);
-	const direct = sorted.find((r) => r.baseCode === from && r.quoteCode === to);
-	if (direct) return Number(direct.rate);
-
-	const inverse = sorted.find((r) => r.baseCode === to && r.quoteCode === from);
-	if (inverse && Number(inverse.rate) > 0) return 1 / Number(inverse.rate);
-
-	return null;
-};
 
 const formatPercentDelta = (
 	current: number,
@@ -68,62 +49,43 @@ const formatPercentDelta = (
 };
 
 export const useOverview = () => {
-	const [wallets, setWallets] = useState<IApiWallet[]>([]);
-	const [transactions, setTransactions] = useState<IApiTransaction[]>([]);
-	const [budgets, setBudgets] = useState<IApiBudget[]>([]);
-	const [categories, setCategories] = useState<IApiCategory[]>([]);
-	const [rates, setRates] = useState<IApiExchangeRate[]>([]);
-	const [baseCurrency, setBaseCurrency] = useState<TCurrencyCode>("USD");
-	const [isLoading, setIsLoading] = useState(true);
+	// shortcut: aggregates overview metrics client-side from latest 100 transactions/budgets; add a dedicated backend summary endpoint when history scales.
+	const walletsQuery = useGetWalletList();
+	const transactionsQuery = useGetTransactionList({ limit: 100 });
+	const budgetsQuery = useGetBudgetList({ limit: 100 });
+	const categoriesQuery = useGetCategoryList();
+	const exchangeRatesQuery = useGetExchangeRateList({ limit: 100 });
+	const userSettingsQuery = useGetUserSettings();
+
+	const firstError =
+		walletsQuery.error ??
+		transactionsQuery.error ??
+		budgetsQuery.error ??
+		categoriesQuery.error ??
+		exchangeRatesQuery.error ??
+		userSettingsQuery.error;
 
 	useEffect(() => {
-		const controller = new AbortController();
-		setIsLoading(true);
+		if (firstError) {
+			toast.error(getErrorMessage(firstError, "Failed to load overview data"));
+		}
+	}, [firstError]);
 
-		// shortcut: aggregates overview metrics client-side from latest 100 transactions/budgets; add a dedicated backend summary endpoint when history scales.
-		Promise.all([
-			api.get<IApiWallet[]>("/api/wallets", undefined, controller.signal),
-			api.getPaginated<IApiTransaction>(
-				"/api/transactions",
-				{ limit: 100 },
-				controller.signal,
-			),
-			api.getPaginated<IApiBudget>(
-				"/api/budgets",
-				{ limit: 100 },
-				controller.signal,
-			),
-			api.get<IApiCategory[]>("/api/categories", undefined, controller.signal),
-			api.getPaginated<IApiExchangeRate>(
-				"/api/exchange-rates",
-				{ limit: 100 },
-				controller.signal,
-			),
-			api.get<IApiUserSettings>(
-				"/api/user-settings",
-				undefined,
-				controller.signal,
-			),
-		])
-			.then(([wals, txRes, budRes, cats, rateRes, settings]) => {
-				setWallets(wals);
-				setTransactions(txRes.data);
-				setBudgets(budRes.data);
-				setCategories(cats);
-				setRates(rateRes.data);
-				setBaseCurrency(settings.baseCurrency);
-			})
-			.catch((error) => {
-				if (error instanceof DOMException && error.name === "AbortError")
-					return;
-				toast.error(getErrorMessage(error, "Failed to load overview data"));
-			})
-			.finally(() => {
-				if (!controller.signal.aborted) setIsLoading(false);
-			});
+	const wallets = walletsQuery.data ?? [];
+	const transactions = transactionsQuery.data?.data ?? [];
+	const budgets = budgetsQuery.data?.data ?? [];
+	const categories = categoriesQuery.data ?? [];
+	const rates = exchangeRatesQuery.data?.data ?? [];
+	const baseCurrency: TCurrencyCode =
+		userSettingsQuery.data?.baseCurrency ?? "USD";
 
-		return () => controller.abort();
-	}, []);
+	const isLoading =
+		walletsQuery.isLoading ||
+		transactionsQuery.isLoading ||
+		budgetsQuery.isLoading ||
+		categoriesQuery.isLoading ||
+		exchangeRatesQuery.isLoading ||
+		userSettingsQuery.isLoading;
 
 	const computed = useMemo(() => {
 		const now = dayjs();

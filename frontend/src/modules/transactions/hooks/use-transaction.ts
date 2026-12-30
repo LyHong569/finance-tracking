@@ -3,23 +3,28 @@ import dayjs from "dayjs";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { api } from "@/lib/api";
 import { CATEGORY_ICON_MAP } from "@/modules/category/constants";
-import type {
-	IApiCategory,
-	TCategoryIconKey,
-} from "@/modules/category/interface";
+import { useGetCategoryList } from "@/modules/category/hooks/use-get-category-list";
+import type { TCategoryIconKey } from "@/modules/category/interface";
+import { useGetExchangeRateList } from "@/modules/exchange-rate/hooks/use-get-exchange-rate-list";
+import { useGetUserSettings } from "@/modules/profile/hooks/use-get-user-settings";
 import { WALLET_TYPE_CONFIG } from "@/modules/wallet/constants";
-import type { IApiWallet } from "@/modules/wallet/interface";
+import { useGetWalletList } from "@/modules/wallet/hooks/use-get-wallet-list";
+import type { TCurrencyCode } from "@/types/interface";
 import { getErrorMessage } from "@/utils/errors";
 
 import type {
 	CategoryOption,
-	IApiTransaction,
 	ITransactionTypeFilter,
 	Transaction,
 	WalletOption,
 } from "../interface";
+import { useDeleteTransaction } from "./use-delete-transaction";
+import { useGetTransactionList } from "./use-get-transaction-list";
+import {
+	type SaveTransactionPayload,
+	useSaveTransaction,
+} from "./use-save-transaction";
 import type { TransactionFormOutput } from "./use-transaction-form";
 
 const DEFAULT_ITEMS_PER_PAGE = 10;
@@ -38,14 +43,6 @@ interface Props {
 export const useTransaction = (options: Props = {}) => {
 	const { itemsPerPage = DEFAULT_ITEMS_PER_PAGE } = options;
 
-	const [rawTransactions, setRawTransactions] = useState<IApiTransaction[]>([]);
-	const [totalItems, setTotalItems] = useState(0);
-	const [totalPages, setTotalPages] = useState(1);
-	const [isLoading, setIsLoading] = useState(true);
-
-	const [categoryOptions, setCategoryOptions] = useState<CategoryOption[]>([]);
-	const [walletOptions, setWalletOptions] = useState<WalletOption[]>([]);
-
 	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 	const [selectedWallet, setSelectedWallet] = useState<string | null>(null);
@@ -53,33 +50,15 @@ export const useTransaction = (options: Props = {}) => {
 		useState<ITransactionTypeFilter>("all");
 	const [currentPage, setCurrentPage] = useState(1);
 
-	const fetchTransactions = useCallback(
-		async (signal?: AbortSignal) => {
-			setIsLoading(true);
-			try {
-				const res = await api.getPaginated<IApiTransaction>(
-					"/api/transactions",
-					{
-						page: currentPage,
-						limit: itemsPerPage,
-						type: selectedType === "all" ? undefined : selectedType,
-						walletId: selectedWallet ?? undefined,
-						categoryId: selectedCategory ?? undefined,
-						search: searchQuery.trim() || undefined,
-					},
-					signal,
-				);
-				setRawTransactions(res.data);
-				setTotalItems(res.meta.total);
-				setTotalPages(Math.max(1, res.meta.totalPages));
-			} catch (error) {
-				if (error instanceof DOMException && error.name === "AbortError")
-					return;
-				toast.error(getErrorMessage(error, "Failed to load transactions"));
-			} finally {
-				if (!signal?.aborted) setIsLoading(false);
-			}
-		},
+	const queryParams = useMemo(
+		() => ({
+			page: currentPage,
+			limit: itemsPerPage,
+			type: selectedType === "all" ? undefined : selectedType,
+			walletId: selectedWallet ?? undefined,
+			categoryId: selectedCategory ?? undefined,
+			search: searchQuery.trim() || undefined,
+		}),
 		[
 			currentPage,
 			itemsPerPage,
@@ -90,66 +69,95 @@ export const useTransaction = (options: Props = {}) => {
 		],
 	);
 
-	// Load reference wallets & categories once for form options and display enrichment.
-	useEffect(() => {
-		const controller = new AbortController();
-		Promise.all([
-			api.get<IApiCategory[]>(
-				"/api/categories",
-				{ includeArchived: true },
-				controller.signal,
-			),
-			api.get<IApiWallet[]>(
-				"/api/wallets",
-				{ includeArchived: true },
-				controller.signal,
-			),
-		])
-			.then(([cats, wals]) => {
-				setCategoryOptions(
-					cats
-						.filter((c) => !c.isArchived)
-						.map((c) => ({
-							id: c.id,
-							name: c.name,
-							icon: resolveCategoryIcon(c.icon),
-							defaultType: c.type,
-						})),
-				);
-				setWalletOptions(
-					wals
-						.filter((w) => !w.isArchived)
-						.map((w) => ({
-							id: w.id,
-							name: w.name,
-							type: WALLET_TYPE_CONFIG[w.type].label,
-							currency: w.currency,
-						})),
-				);
-			})
-			.catch((error) => {
-				if (error instanceof DOMException && error.name === "AbortError")
-					return;
-				toast.error(
-					getErrorMessage(error, "Failed to load wallets/categories"),
-				);
-			});
-		return () => controller.abort();
-	}, []);
+	const transactionListQuery = useGetTransactionList(queryParams);
+	const categoriesQuery = useGetCategoryList({ includeArchived: true });
+	const walletsQuery = useGetWalletList({ includeArchived: true });
+	const exchangeRatesQuery = useGetExchangeRateList({ limit: 100 });
+	const userSettingsQuery = useGetUserSettings();
+
+	const saveTransactionMutation = useSaveTransaction();
+	const deleteTransactionMutation = useDeleteTransaction();
 
 	useEffect(() => {
-		const controller = new AbortController();
-		void fetchTransactions(controller.signal);
-		return () => controller.abort();
-	}, [fetchTransactions]);
+		if (transactionListQuery.error) {
+			toast.error(
+				getErrorMessage(
+					transactionListQuery.error,
+					"Failed to load transactions",
+				),
+			);
+		}
+	}, [transactionListQuery.error]);
+
+	const allCategories = categoriesQuery.data ?? [];
+	const allWallets = walletsQuery.data ?? [];
+	const exchangeRates = exchangeRatesQuery.data?.data ?? [];
+	const baseCurrency: TCurrencyCode =
+		userSettingsQuery.data?.baseCurrency ?? "USD";
+
+	const categoryOptions = useMemo<CategoryOption[]>(
+		() =>
+			allCategories
+				.filter((c) => !c.isArchived)
+				.map((c) => ({
+					id: c.id,
+					name: c.name,
+					icon: resolveCategoryIcon(c.icon),
+					defaultType: c.type,
+				})),
+		[allCategories],
+	);
+
+	const walletOptions = useMemo<WalletOption[]>(
+		() =>
+			allWallets
+				.filter((w) => !w.isArchived)
+				.map((w) => ({
+					id: w.id,
+					name: w.name,
+					type: WALLET_TYPE_CONFIG[w.type].label,
+					currency: w.currency,
+				})),
+		[allWallets],
+	);
 
 	const categoryMap = useMemo(
-		() => new Map(categoryOptions.map((c) => [c.id, c])),
-		[categoryOptions],
+		() =>
+			new Map(
+				allCategories.map((c) => [
+					c.id,
+					{
+						id: c.id,
+						name: c.name,
+						icon: resolveCategoryIcon(c.icon),
+						defaultType: c.type,
+					},
+				]),
+			),
+		[allCategories],
 	);
+
 	const walletMap = useMemo(
-		() => new Map(walletOptions.map((w) => [w.id, w])),
-		[walletOptions],
+		() =>
+			new Map(
+				allWallets.map((w) => [
+					w.id,
+					{
+						id: w.id,
+						name: w.name,
+						type: WALLET_TYPE_CONFIG[w.type].label,
+						currency: w.currency,
+					},
+				]),
+			),
+		[allWallets],
+	);
+
+	const rawTransactions = transactionListQuery.data?.data ?? [];
+	const totalItems = transactionListQuery.data?.meta.total ?? 0;
+	const totalPages = Math.max(
+		1,
+		transactionListQuery.data?.meta.totalPages ?? 1,
 	);
 
 	const transactions = useMemo<Transaction[]>(() => {
@@ -220,10 +228,10 @@ export const useTransaction = (options: Props = {}) => {
 			}
 
 			try {
-				const payload =
+				const body: SaveTransactionPayload =
 					values.type === "transfer"
 						? {
-								type: "transfer" as const,
+								type: "transfer",
 								walletId: values.walletId,
 								destinationWalletId: values.destinationWalletId,
 								amount: String(values.amount),
@@ -240,33 +248,28 @@ export const useTransaction = (options: Props = {}) => {
 								...(values.note ? { note: values.note } : {}),
 							};
 
-				await api.post<IApiTransaction>("/api/transactions", payload);
+				await saveTransactionMutation.mutateAsync({ body });
 				toast.success("Transaction recorded");
-				if (currentPage === 1) {
-					void fetchTransactions();
-				} else {
-					setCurrentPage(1);
-				}
+				setCurrentPage(1);
 				return true;
 			} catch (error) {
 				toast.error(getErrorMessage(error, "Failed to create transaction"));
 				return false;
 			}
 		},
-		[walletMap, currentPage, fetchTransactions],
+		[walletMap, saveTransactionMutation],
 	);
 
 	const deleteTransaction = useCallback(
 		async (tx: Transaction) => {
 			try {
-				await api.delete(`/api/transactions/${tx.id}`);
+				await deleteTransactionMutation.mutateAsync(tx.id);
 				toast.success(`Transaction ${tx.no} deleted`);
-				void fetchTransactions();
 			} catch (error) {
 				toast.error(getErrorMessage(error, "Failed to delete transaction"));
 			}
 		},
-		[fetchTransactions],
+		[deleteTransactionMutation],
 	);
 
 	const totalIncome = useMemo(
@@ -293,9 +296,14 @@ export const useTransaction = (options: Props = {}) => {
 
 	return {
 		transactions,
-		isLoading,
+		isLoading: transactionListQuery.isLoading,
+		isFetching: transactionListQuery.isFetching,
+		isSaving: saveTransactionMutation.isPending,
+		isDeleting: deleteTransactionMutation.isPending,
 		categoryOptions,
 		walletOptions,
+		exchangeRates,
+		baseCurrency,
 		searchQuery,
 		selectedCategory,
 		selectedWallet,

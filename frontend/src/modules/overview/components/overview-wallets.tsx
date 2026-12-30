@@ -30,7 +30,7 @@ export const OverviewWallets: React.FC<OverviewWalletsProps> = ({
 							</span>
 						</div>
 
-						<h3 className="tracking-tight tabular-nums">{wallet.amount}</h3>
+						<h3 className="tabular-nums tracking-tight">{wallet.amount}</h3>
 
 						{wallet.exchangeAmount && (
 							<span className="block font-light text-neutral text-xs tabular-nums">

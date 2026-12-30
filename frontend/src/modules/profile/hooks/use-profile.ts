@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
 import { getErrorMessage } from "@/utils/errors";
@@ -11,17 +10,14 @@ import {
 	INITIAL_PREFERENCES,
 	MAX_AVATAR_SIZE_BYTES,
 } from "../constants";
-import type {
-	IApiUserSettings,
-	IUserPreferences,
-	IUserProfile,
-	TProfileTab,
-} from "../interface";
+import type { IUserPreferences, IUserProfile, TProfileTab } from "../interface";
+import { useGetUserSettings } from "./use-get-user-settings";
 import type {
 	PasswordFormOutput,
 	PreferenceFormOutput,
 	ProfileFormOutput,
 } from "./use-profile-form";
+import { useSaveUserSettings } from "./use-save-user-settings";
 
 const PREFERENCES_STORAGE_KEY = "finance-tracking:preferences";
 
@@ -53,13 +49,40 @@ const splitFullName = (fullName: string) => {
 export const useProfile = () => {
 	const { user, refetchSession } = useAuth();
 	const [activeTab, setActiveTab] = useState<TProfileTab>("profile");
-	const [isLoadingSettings, setIsLoadingSettings] = useState(true);
-	const [preferences, setPreferences] = useState<IUserPreferences>(() => ({
-		...INITIAL_PREFERENCES,
-		...loadLocalPreferences(),
-	}));
-	const [timezone, setTimezone] = useState<string>(
-		() => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+	const [localPreferences, setLocalPreferences] = useState<IUserPreferences>(
+		() => ({
+			...INITIAL_PREFERENCES,
+			...loadLocalPreferences(),
+		}),
+	);
+
+	const userSettingsQuery = useGetUserSettings();
+	const saveUserSettingsMutation = useSaveUserSettings();
+
+	useEffect(() => {
+		if (userSettingsQuery.error) {
+			toast.error(
+				getErrorMessage(
+					userSettingsQuery.error,
+					"Failed to load user settings",
+				),
+			);
+		}
+	}, [userSettingsQuery.error]);
+
+	const timezone =
+		userSettingsQuery.data?.timezone ??
+		Intl.DateTimeFormat().resolvedOptions().timeZone ??
+		"UTC";
+
+	const preferences = useMemo<IUserPreferences>(
+		() => ({
+			...localPreferences,
+			...(userSettingsQuery.data
+				? { defaultCurrency: userSettingsQuery.data.baseCurrency }
+				: {}),
+		}),
+		[localPreferences, userSettingsQuery.data],
 	);
 
 	const profile: IUserProfile = {
@@ -68,30 +91,6 @@ export const useProfile = () => {
 		dateOfBirth: user?.dateOfBirth ?? "",
 		avatarUrl: user?.image ?? null,
 	};
-
-	useEffect(() => {
-		const controller = new AbortController();
-		setIsLoadingSettings(true);
-		api
-			.get<IApiUserSettings>("/api/user-settings", undefined, controller.signal)
-			.then((settings) => {
-				setPreferences((prev) => ({
-					...prev,
-					defaultCurrency: settings.baseCurrency,
-				}));
-				setTimezone(settings.timezone);
-			})
-			.catch((error) => {
-				if (error instanceof DOMException && error.name === "AbortError")
-					return;
-				toast.error(getErrorMessage(error, "Failed to load user settings"));
-			})
-			.finally(() => {
-				if (!controller.signal.aborted) setIsLoadingSettings(false);
-			});
-
-		return () => controller.abort();
-	}, []);
 
 	const updateProfile = useCallback(
 		async (values: ProfileFormOutput) => {
@@ -196,33 +195,29 @@ export const useProfile = () => {
 			try {
 				const browserTz =
 					Intl.DateTimeFormat().resolvedOptions().timeZone || timezone;
-				const updated = await api.patch<IApiUserSettings>(
-					"/api/user-settings",
-					{
-						baseCurrency: values.defaultCurrency,
-						timezone: browserTz,
-					},
-				);
+				const updated = await saveUserSettingsMutation.mutateAsync({
+					baseCurrency: values.defaultCurrency,
+					timezone: browserTz,
+				});
 				const nextPrefs: IUserPreferences = {
 					...values,
 					defaultCurrency: updated.baseCurrency,
 				};
-				setPreferences(nextPrefs);
-				setTimezone(updated.timezone);
+				setLocalPreferences(nextPrefs);
 				saveLocalPreferences(nextPrefs);
 				toast.success("Preferences saved");
 			} catch (error) {
 				toast.error(getErrorMessage(error, "Failed to save preferences"));
 			}
 		},
-		[timezone],
+		[timezone, saveUserSettingsMutation],
 	);
 
 	return {
 		activeTab,
 		profile,
 		preferences,
-		isLoadingSettings,
+		isLoadingSettings: userSettingsQuery.isLoading,
 		setActiveTab,
 		updateProfile,
 		updateAvatar,

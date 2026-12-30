@@ -1,11 +1,11 @@
 import {
-	IconArrowDownLeft,
 	IconArrowsLeftRight,
-	IconArrowUpRight,
 	IconChevronLeft,
 	IconChevronRight,
 	IconReceipt,
 	IconTrash,
+	IconTrendingDown,
+	IconTrendingUp,
 	IconWallet,
 } from "@tabler/icons-react";
 import { cn } from "cn";
@@ -20,12 +20,14 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import type { TCurrencyCode } from "@/types/interface";
 import { formatCurrencyAmount } from "@/utils/format-currency-amount";
 
 import type { Transaction } from "../interface";
 
 interface Props {
 	transactions: Transaction[];
+	baseCurrency?: TCurrencyCode;
 	hasActiveFilters: boolean;
 	onReset: () => void;
 	onDelete?: (tx: Transaction) => void;
@@ -33,6 +35,7 @@ interface Props {
 
 export const TransactionTable: React.FC<Props> = ({
 	transactions,
+	baseCurrency = "USD",
 	hasActiveFilters,
 	onReset,
 	onDelete,
@@ -59,6 +62,10 @@ export const TransactionTable: React.FC<Props> = ({
 							tx.amount,
 							tx.currency,
 						);
+						const showBaseEquivalent = tx.currency !== baseCurrency;
+						const formattedBaseAmount = showBaseEquivalent
+							? formatCurrencyAmount(tx.baseAmount, baseCurrency)
+							: null;
 
 						return (
 							<TableRow key={tx.id} className="group">
@@ -114,26 +121,33 @@ export const TransactionTable: React.FC<Props> = ({
 								</TableCell>
 
 								<TableCell className="text-right">
-									<div className="inline-flex items-center justify-end gap-1 font-semibold text-sm tabular-nums">
-										{isIncome ? (
-											<>
-												<IconArrowDownLeft className="size-4 text-primary" />
-												<span className="text-primary">+{formattedAmount}</span>
-											</>
-										) : isTransfer ? (
-											<>
-												<IconArrowsLeftRight className="size-4 text-neutral" />
-												<span className="text-foreground">
-													{formattedAmount}
-												</span>
-											</>
-										) : (
-											<>
-												<IconArrowUpRight className="size-4 text-neutral" />
-												<span className="text-foreground">
-													-{formattedAmount}
-												</span>
-											</>
+									<div className="flex flex-col items-end">
+										<div className="inline-flex items-center justify-end gap-1 font-semibold text-sm tabular-nums">
+											{isIncome ? (
+												<>
+													<IconTrendingUp className="size-4 text-primary" />
+													<span className="text-primary">
+														+{formattedAmount}
+													</span>
+												</>
+											) : isTransfer ? (
+												<>
+													<IconArrowsLeftRight className="size-4 text-neutral" />
+													<span className="text-neutral">
+														{formattedAmount}
+													</span>
+												</>
+											) : (
+												<>
+													<IconTrendingDown className="size-4 text-error" />
+													<span className="text-error">-{formattedAmount}</span>
+												</>
+											)}
+										</div>
+										{formattedBaseAmount && (
+											<span className="mt-0.5 text-neutral text-xs tabular-nums">
+												≈ {formattedBaseAmount}
+											</span>
 										)}
 									</div>
 								</TableCell>

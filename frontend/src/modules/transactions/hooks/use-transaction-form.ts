@@ -35,7 +35,7 @@ export const transactionFormSchema = z
 					message: "Destination wallet must differ from source wallet",
 				});
 			}
-			if (v.destinationAmount === null || v.destinationAmount <= 0) {
+			if (v.destinationAmount !== null && v.destinationAmount <= 0) {
 				ctx.addIssue({
 					code: "custom",
 					path: ["destinationAmount"],

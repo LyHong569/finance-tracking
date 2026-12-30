@@ -2,9 +2,10 @@ import dayjs from "dayjs";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { api } from "@/lib/api";
 import { mapApiCategory } from "@/modules/category/hooks/use-category";
-import type { IApiCategory, ICategoryItem } from "@/modules/category/interface";
+import { useGetCategoryList } from "@/modules/category/hooks/use-get-category-list";
+import type { ICategoryItem } from "@/modules/category/interface";
+import { useGetTransactionList } from "@/modules/transactions/hooks/use-get-transaction-list";
 import type { IApiTransaction } from "@/modules/transactions/interface";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -21,6 +22,9 @@ import type {
 	TBudgetPeriodFilter,
 } from "../interface";
 import type { BudgetFormOutput } from "./use-budget-form";
+import { useDeleteBudget } from "./use-delete-budget";
+import { useGetBudgetList } from "./use-get-budget-list";
+import { useSaveBudget } from "./use-save-budget";
 
 export const computeBudgetSpent = (
 	budget: Pick<IBudgetItem, "period" | "startDate" | "endDate" | "categoryId">,
@@ -73,15 +77,6 @@ const toBudgetItem = (
 });
 
 export const useBudget = () => {
-	const [rawBudgets, setRawBudgets] = useState<IApiBudget[]>([]);
-	const [expenseCategories, setExpenseCategories] = useState<ICategoryItem[]>(
-		[],
-	);
-	const [expenseTransactions, setExpenseTransactions] = useState<
-		IApiTransaction[]
-	>([]);
-	const [isLoading, setIsLoading] = useState(true);
-
 	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
 		null,
@@ -91,34 +86,30 @@ export const useBudget = () => {
 	const [selectedLifecycle, setSelectedLifecycle] =
 		useState<TBudgetLifecycle>("active");
 
-	const fetchData = useCallback(async (signal?: AbortSignal) => {
-		setIsLoading(true);
-		try {
-			const [budgetsRes, categoriesRes, txRes] = await Promise.all([
-				api.getPaginated<IApiBudget>("/api/budgets", { limit: 100 }, signal),
-				api.get<IApiCategory[]>("/api/categories", { type: "expense" }, signal),
-				api.getPaginated<IApiTransaction>(
-					"/api/transactions",
-					{ type: "expense", limit: 100 },
-					signal,
-				),
-			]);
-			setRawBudgets(budgetsRes.data);
-			setExpenseCategories(categoriesRes.map(mapApiCategory));
-			setExpenseTransactions(txRes.data);
-		} catch (error) {
-			if (error instanceof DOMException && error.name === "AbortError") return;
-			toast.error(getErrorMessage(error, "Failed to load budgets"));
-		} finally {
-			if (!signal?.aborted) setIsLoading(false);
-		}
-	}, []);
+	const budgetsQuery = useGetBudgetList({ limit: 100 });
+	const categoriesQuery = useGetCategoryList({ type: "expense" });
+	const transactionsQuery = useGetTransactionList({
+		type: "expense",
+		limit: 100,
+	});
+
+	const saveBudgetMutation = useSaveBudget();
+	const deleteBudgetMutation = useDeleteBudget();
 
 	useEffect(() => {
-		const controller = new AbortController();
-		void fetchData(controller.signal);
-		return () => controller.abort();
-	}, [fetchData]);
+		if (budgetsQuery.error) {
+			toast.error(
+				getErrorMessage(budgetsQuery.error, "Failed to load budgets"),
+			);
+		}
+	}, [budgetsQuery.error]);
+
+	const rawBudgets = budgetsQuery.data?.data ?? [];
+	const expenseCategories = useMemo(
+		() => (categoriesQuery.data ?? []).map(mapApiCategory),
+		[categoriesQuery.data],
+	);
+	const expenseTransactions = transactionsQuery.data?.data ?? [];
 
 	const budgets = useMemo<IBudgetItem[]>(() => {
 		const categoryMap = new Map(expenseCategories.map((c) => [c.id, c]));
@@ -220,39 +211,43 @@ export const useBudget = () => {
 		selectedLifecycle,
 	]);
 
-	const createBudget = useCallback(async (values: BudgetFormOutput) => {
-		try {
-			const created = await api.post<IApiBudget>("/api/budgets", {
-				name: values.name,
-				amount: String(values.amount),
-				period: values.period,
-				startDate: values.startDate,
-				...(values.categoryId ? { categoryId: values.categoryId } : {}),
-				...(values.endDate ? { endDate: values.endDate } : {}),
-			});
-			setRawBudgets((prev) => [created, ...prev]);
-			toast.success(`${created.name} budget created`);
-			return true;
-		} catch (error) {
-			toast.error(getErrorMessage(error, "Failed to create budget"));
-			return false;
-		}
-	}, []);
+	const createBudget = useCallback(
+		async (values: BudgetFormOutput) => {
+			try {
+				const created = await saveBudgetMutation.mutateAsync({
+					body: {
+						name: values.name,
+						amount: String(values.amount),
+						period: values.period,
+						startDate: values.startDate,
+						...(values.categoryId ? { categoryId: values.categoryId } : {}),
+						...(values.endDate ? { endDate: values.endDate } : {}),
+					},
+				});
+				toast.success(`${created.name} budget created`);
+				return true;
+			} catch (error) {
+				toast.error(getErrorMessage(error, "Failed to create budget"));
+				return false;
+			}
+		},
+		[saveBudgetMutation],
+	);
 
 	const updateBudget = useCallback(
 		async (id: string, values: BudgetFormOutput) => {
 			try {
-				const updated = await api.patch<IApiBudget>(`/api/budgets/${id}`, {
-					name: values.name,
-					amount: String(values.amount),
-					period: values.period,
-					startDate: values.startDate,
-					...(values.categoryId ? { categoryId: values.categoryId } : {}),
-					...(values.endDate ? { endDate: values.endDate } : {}),
+				const updated = await saveBudgetMutation.mutateAsync({
+					id,
+					body: {
+						name: values.name,
+						amount: String(values.amount),
+						period: values.period,
+						startDate: values.startDate,
+						...(values.categoryId ? { categoryId: values.categoryId } : {}),
+						...(values.endDate ? { endDate: values.endDate } : {}),
+					},
 				});
-				setRawBudgets((prev) =>
-					prev.map((budget) => (budget.id === id ? updated : budget)),
-				);
 				toast.success(`${updated.name} budget updated`);
 				return true;
 			} catch (error) {
@@ -260,22 +255,35 @@ export const useBudget = () => {
 				return false;
 			}
 		},
-		[],
+		[saveBudgetMutation],
 	);
 
-	const deleteBudget = useCallback(async (budget: IBudgetItem) => {
-		try {
-			await api.delete(`/api/budgets/${budget.id}`);
-			setRawBudgets((prev) => prev.filter((item) => item.id !== budget.id));
-			toast.success(`${budget.name} budget removed`);
-		} catch (error) {
-			toast.error(getErrorMessage(error, "Failed to remove budget"));
-		}
-	}, []);
+	const deleteBudget = useCallback(
+		async (budget: IBudgetItem) => {
+			try {
+				await deleteBudgetMutation.mutateAsync(budget.id);
+				toast.success(`${budget.name} budget removed`);
+			} catch (error) {
+				toast.error(getErrorMessage(error, "Failed to remove budget"));
+			}
+		},
+		[deleteBudgetMutation],
+	);
+
+	const refetch = useCallback(async () => {
+		await Promise.all([
+			budgetsQuery.refetch(),
+			categoriesQuery.refetch(),
+			transactionsQuery.refetch(),
+		]);
+	}, [budgetsQuery, categoriesQuery, transactionsQuery]);
 
 	return {
 		budgets,
-		isLoading,
+		isLoading:
+			budgetsQuery.isLoading ||
+			categoriesQuery.isLoading ||
+			transactionsQuery.isLoading,
 		expenseCategories,
 		searchQuery,
 		selectedCategoryId,
@@ -291,6 +299,6 @@ export const useBudget = () => {
 		createBudget,
 		updateBudget,
 		deleteBudget,
-		refetch: fetchData,
+		refetch,
 	};
 };

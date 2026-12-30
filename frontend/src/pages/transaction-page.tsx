@@ -13,6 +13,7 @@ import {
 	DrawerTrigger,
 } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
+import type { IApiExchangeRate } from "@/modules/exchange-rate/interface";
 import { TransactionFilterSection } from "@/modules/transactions/components/transaction-filter-section";
 import { TransactionForm } from "@/modules/transactions/components/transaction-form";
 import { TransactionStats } from "@/modules/transactions/components/transaction-stats";
@@ -26,6 +27,7 @@ import type {
 	CategoryOption,
 	WalletOption,
 } from "@/modules/transactions/interface";
+import type { TCurrencyCode } from "@/types/interface";
 
 export default function TransactionPage() {
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -34,6 +36,8 @@ export default function TransactionPage() {
 		transactions,
 		categoryOptions,
 		walletOptions,
+		exchangeRates,
+		baseCurrency,
 		totalItems,
 		hasActiveFilters,
 		totalExpense,
@@ -56,11 +60,6 @@ export default function TransactionPage() {
 		deleteTransaction,
 	} = useTransaction();
 
-	const handleCreateTransaction = async (values: TransactionFormOutput) => {
-		const ok = await createTransaction(values);
-		if (ok) setIsDrawerOpen(false);
-	};
-
 	return (
 		<div className="space-y-6">
 			<TransactionHeader
@@ -70,13 +69,19 @@ export default function TransactionPage() {
 				onDrawerOpenChange={setIsDrawerOpen}
 				categories={categoryOptions}
 				wallets={walletOptions}
-				onCreateTransaction={handleCreateTransaction}
+				baseCurrency={baseCurrency}
+				exchangeRates={exchangeRates}
+				onCreateTransaction={async (values: TransactionFormOutput) => {
+					const ok = await createTransaction(values);
+					if (ok) setIsDrawerOpen(false);
+				}}
 			/>
 
 			<TransactionStats
 				netCashFlow={netCashFlow}
 				totalIncome={totalIncome}
 				totalExpense={totalExpense}
+				baseCurrency={baseCurrency}
 			/>
 
 			<TransactionFilterSection
@@ -97,6 +102,7 @@ export default function TransactionPage() {
 			<div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
 				<TransactionTable
 					transactions={transactions}
+					baseCurrency={baseCurrency}
 					hasActiveFilters={hasActiveFilters}
 					onReset={resetFilters}
 					onDelete={(tx) => {
@@ -123,6 +129,8 @@ interface TransactionHeaderProps {
 	onDrawerOpenChange: (open: boolean) => void;
 	categories: CategoryOption[];
 	wallets: WalletOption[];
+	baseCurrency: TCurrencyCode;
+	exchangeRates: IApiExchangeRate[];
 	onCreateTransaction: (data: TransactionFormOutput) => void | Promise<void>;
 }
 
@@ -133,6 +141,8 @@ const TransactionHeader: React.FC<TransactionHeaderProps> = ({
 	onDrawerOpenChange,
 	categories,
 	wallets,
+	baseCurrency,
+	exchangeRates,
 	onCreateTransaction,
 }) => {
 	const isMobile = useIsMobile();
@@ -157,7 +167,10 @@ const TransactionHeader: React.FC<TransactionHeaderProps> = ({
 			>
 				<DrawerTrigger
 					render={
-						<Button className="bg-primary text-white shadow-primary/20 shadow-sm hover:bg-primary/90" />
+						<Button
+							className="bg-primary text-white shadow-primary/20 shadow-sm hover:bg-primary/90"
+							size="lg"
+						/>
 					}
 				>
 					<IconPlus stroke={2} className="mr-1.5 size-4" />
@@ -189,6 +202,8 @@ const TransactionHeader: React.FC<TransactionHeaderProps> = ({
 					<TransactionForm
 						categories={categories}
 						wallets={wallets}
+						baseCurrency={baseCurrency}
+						exchangeRates={exchangeRates}
 						onSubmit={onCreateTransaction}
 						onCancel={() => onDrawerOpenChange(false)}
 					/>

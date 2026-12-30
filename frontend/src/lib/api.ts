@@ -12,7 +12,10 @@ export const setUnauthorizedHandler = (handler: UnauthorizedHandler | null) => {
 	unauthorizedHandler = handler;
 };
 
-type QueryParams = Record<string, string | number | boolean | null | undefined>;
+export type QueryParams = Record<
+	string,
+	string | number | boolean | null | undefined
+>;
 
 export const buildQueryString = (params?: QueryParams): string => {
 	if (!params) return "";

@@ -3,11 +3,13 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { openAPI } from "better-auth/plugins";
 
 import { CURRENCY_CODES, DEFAULT_CATEGORIES } from "@/config/constants";
+import { env } from "@/config/env";
 import { db } from "@/db";
 import { categories, userSettings, wallets } from "@/db/schemas";
 
 export const auth = betterAuth({
 	database: drizzleAdapter(db, { provider: "pg" }),
+	trustedOrigins: [env.FRONTEND_URL],
 	databaseHooks: {
 		user: { create: { after: (user) => createUserDefaults(user.id) } },
 	},

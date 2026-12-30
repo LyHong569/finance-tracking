@@ -8,6 +8,13 @@
       "when": 1796285712534,
       "tag": "0000_light_norrin_radd",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798596011864,
+      "tag": "0001_fuzzy_gertrude_yorkes",
+      "breakpoints": true
     }
   ]
 }

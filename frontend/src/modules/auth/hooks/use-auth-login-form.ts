@@ -7,16 +7,15 @@ export const loginFormSchema = z.object({
 	password: z.string().min(1, "Password is required"),
 });
 
-export type LoginFormInput = z.input<typeof loginFormSchema>;
-export type LoginFormOutput = z.output<typeof loginFormSchema>;
+export type LoginFormValues = z.infer<typeof loginFormSchema>;
 
-export const DEFAULT_LOGIN_FORM_VALUES: LoginFormInput = {
+export const DEFAULT_LOGIN_FORM_VALUES: LoginFormValues = {
 	email: "",
 	password: "",
 };
 
 export interface ILoginFormProps {
-	onSubmit: (values: LoginFormOutput) => void | Promise<void>;
+	onSubmit: (values: LoginFormValues) => void | Promise<void>;
 }
 
 export const useAuthLoginForm = ({ onSubmit }: ILoginFormProps) => {

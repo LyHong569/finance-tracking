@@ -12,7 +12,7 @@ import type {
 	TCategoryColorKey,
 	TCategoryIconKey,
 } from "../interface";
-import type { CategoryFormOutput } from "./use-category-form";
+import type { CategoryFormValues } from "./use-category-form";
 import { useGetCategoryList } from "./use-get-category-list";
 import { useSaveCategory } from "./use-save-category";
 
@@ -142,7 +142,7 @@ export const useCategory = () => {
 	}, [categories, searchQuery, selectedCategoryType, selectedRecordStatus]);
 
 	const createCategory = useCallback(
-		async (values: CategoryFormOutput) => {
+		async (values: CategoryFormValues) => {
 			try {
 				const created = await saveCategoryMutation.mutateAsync({
 					body: {
@@ -164,7 +164,7 @@ export const useCategory = () => {
 	);
 
 	const updateCategory = useCallback(
-		async (id: string, values: CategoryFormOutput) => {
+		async (id: string, values: CategoryFormValues) => {
 			try {
 				const updated = await saveCategoryMutation.mutateAsync({
 					id,

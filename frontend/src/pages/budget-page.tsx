@@ -56,23 +56,23 @@ export default function BudgetPage() {
 		deleteBudget,
 	} = useBudget();
 
-	const handleOpenCreate = () => {
+	function handleOpenCreate() {
 		setDrawerState({ mode: "create" });
-	};
+	}
 
-	const handleOpenEdit = (budget: IBudgetItem) => {
+	function handleOpenEdit(budget: IBudgetItem) {
 		setDrawerState({ mode: "edit", budget });
-	};
+	}
 
-	const handleOpenHistory = (budget: IBudgetItem) => {
+	function handleOpenHistory(budget: IBudgetItem) {
 		setDrawerState({ mode: "history", budget });
-	};
+	}
 
-	const handleCloseDrawer = () => {
+	function handleCloseDrawer() {
 		setDrawerState(null);
-	};
+	}
 
-	const handleFormSubmit = async (values: BudgetFormOutput) => {
+	async function handleFormSubmit(values: BudgetFormOutput) {
 		if (!drawerState || drawerState.mode === "history") return;
 
 		const ok =
@@ -80,7 +80,7 @@ export default function BudgetPage() {
 				? await updateBudget(drawerState.budget.id, values)
 				: await createBudget(values);
 		if (ok) setDrawerState(null);
-	};
+	}
 
 	const isEditing = drawerState?.mode === "edit";
 	const isHistory = drawerState?.mode === "history";
@@ -98,7 +98,7 @@ export default function BudgetPage() {
 
 	return (
 		<div className="space-y-5">
-			<BudgetStatsSection stats={stats} />
+			<BudgetStatsSection {...stats} />
 
 			<BudgetFiltersSection
 				searchQuery={searchQuery}

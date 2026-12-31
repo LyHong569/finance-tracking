@@ -28,10 +28,9 @@ export const categoryFormSchema = z.object({
 	color: z.enum(CATEGORY_COLOR_KEYS),
 });
 
-export type CategoryFormInput = z.input<typeof categoryFormSchema>;
-export type CategoryFormOutput = z.output<typeof categoryFormSchema>;
+export type CategoryFormValues = z.infer<typeof categoryFormSchema>;
 
-export const DEFAULT_CATEGORY_FORM_VALUES: CategoryFormInput = {
+export const DEFAULT_CATEGORY_FORM_VALUES: CategoryFormValues = {
 	name: "",
 	type: "expense",
 	parentId: null,
@@ -40,8 +39,8 @@ export const DEFAULT_CATEGORY_FORM_VALUES: CategoryFormInput = {
 };
 
 export interface IUseCategoryFormProps {
-	defaultValues?: Partial<CategoryFormInput>;
-	onSubmit: (values: CategoryFormOutput) => void | Promise<void>;
+	defaultValues?: Partial<CategoryFormValues>;
+	onSubmit: (values: CategoryFormValues) => void | Promise<void>;
 }
 
 export const useCategoryForm = ({

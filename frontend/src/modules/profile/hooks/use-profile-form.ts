@@ -28,18 +28,17 @@ export const profileFormSchema = z.object({
 	),
 });
 
-export type ProfileFormInput = z.input<typeof profileFormSchema>;
-export type ProfileFormOutput = z.output<typeof profileFormSchema>;
+export type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
-export const DEFAULT_PROFILE_FORM_VALUES: ProfileFormInput = {
+export const DEFAULT_PROFILE_FORM_VALUES: ProfileFormValues = {
 	fullName: "",
 	email: "",
 	dateOfBirth: "",
 };
 
 export interface IUseProfileFormProps {
-	defaultValues?: Partial<ProfileFormInput>;
-	onSubmit: (values: ProfileFormOutput) => void | Promise<void>;
+	defaultValues?: Partial<ProfileFormValues>;
+	onSubmit: (values: ProfileFormValues) => void | Promise<void>;
 }
 
 export const useProfileForm = ({
@@ -99,17 +98,16 @@ export const passwordFormSchema = z
 		}
 	});
 
-export type PasswordFormInput = z.input<typeof passwordFormSchema>;
-export type PasswordFormOutput = z.output<typeof passwordFormSchema>;
+export type PasswordFormValues = z.infer<typeof passwordFormSchema>;
 
-export const DEFAULT_PASSWORD_FORM_VALUES: PasswordFormInput = {
+export const DEFAULT_PASSWORD_FORM_VALUES: PasswordFormValues = {
 	currentPassword: "",
 	newPassword: "",
 	confirmPassword: "",
 };
 
 export interface IUsePasswordFormProps {
-	onSubmit: (values: PasswordFormOutput) => boolean | Promise<boolean>;
+	onSubmit: (values: PasswordFormValues) => boolean | Promise<boolean>;
 }
 
 export const usePasswordForm = ({ onSubmit }: IUsePasswordFormProps) => {
@@ -137,10 +135,9 @@ export const preferenceFormSchema = z.object({
 	theme: z.enum(THEME_PREFERENCES),
 });
 
-export type PreferenceFormInput = z.input<typeof preferenceFormSchema>;
-export type PreferenceFormOutput = z.output<typeof preferenceFormSchema>;
+export type PreferenceFormValues = z.infer<typeof preferenceFormSchema>;
 
-export const DEFAULT_PREFERENCE_FORM_VALUES: PreferenceFormInput = {
+export const DEFAULT_PREFERENCE_FORM_VALUES: PreferenceFormValues = {
 	defaultCurrency: "USD",
 	dateFormat: "MMM DD, YYYY",
 	startOfWeek: "monday",
@@ -148,8 +145,8 @@ export const DEFAULT_PREFERENCE_FORM_VALUES: PreferenceFormInput = {
 };
 
 export interface IUsePreferenceFormProps {
-	defaultValues?: Partial<PreferenceFormInput>;
-	onSubmit: (values: PreferenceFormOutput) => void | Promise<void>;
+	defaultValues?: Partial<PreferenceFormValues>;
+	onSubmit: (values: PreferenceFormValues) => void | Promise<void>;
 }
 
 export const usePreferenceForm = ({

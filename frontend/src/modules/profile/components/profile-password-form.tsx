@@ -3,12 +3,12 @@ import { cn } from "cn";
 
 import { PASSWORD_RULES } from "../constants";
 import {
-	type PasswordFormOutput,
+	type PasswordFormValues,
 	usePasswordForm,
 } from "../hooks/use-profile-form";
 
 export interface IProfilePasswordFormProps {
-	onSubmit: (values: PasswordFormOutput) => boolean | Promise<boolean>;
+	onSubmit: (values: PasswordFormValues) => boolean | Promise<boolean>;
 }
 
 export const ProfilePasswordForm: React.FC<IProfilePasswordFormProps> = ({

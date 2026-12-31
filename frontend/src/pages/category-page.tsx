@@ -15,10 +15,7 @@ import { CategoryFilterSection } from "@/modules/category/components/category-fi
 import { CategoryForm } from "@/modules/category/components/category-form";
 import { CategoryGroupCard } from "@/modules/category/components/category-group-card";
 import { useCategory } from "@/modules/category/hooks/use-category";
-import type {
-	CategoryFormInput,
-	CategoryFormOutput,
-} from "@/modules/category/hooks/use-category-form";
+import type { CategoryFormValues } from "@/modules/category/hooks/use-category-form";
 import type { ICategoryItem } from "@/modules/category/interface";
 import type { TCategoryType } from "@/types/interface";
 
@@ -48,31 +45,31 @@ export default function CategoryPage() {
 		toggleArchiveCategory,
 	} = useCategory();
 
-	const handleOpenCreate = () => {
+	function handleOpenCreate() {
 		setDrawerState({
 			mode: "create",
 			parentId: null,
 			type: selectedCategoryType,
 		});
-	};
+	}
 
-	const handleOpenCreateSubCategory = (parent: ICategoryItem) => {
+	function handleOpenCreateSubCategory(parent: ICategoryItem) {
 		setDrawerState({
 			mode: "create",
 			parentId: parent.id,
 			type: parent.type,
 		});
-	};
+	}
 
-	const handleOpenEdit = (category: ICategoryItem) => {
+	function handleOpenEdit(category: ICategoryItem) {
 		setDrawerState({ mode: "edit", category });
-	};
+	}
 
-	const handleCloseDrawer = () => {
+	function handleCloseDrawer() {
 		setDrawerState(null);
-	};
+	}
 
-	const handleFormSubmit = async (values: CategoryFormOutput) => {
+	async function handleFormSubmit(values: CategoryFormValues) {
 		if (!drawerState) return;
 
 		const ok =
@@ -80,9 +77,9 @@ export default function CategoryPage() {
 				? await updateCategory(drawerState.category.id, values)
 				: await createCategory(values);
 		if (ok) setDrawerState(null);
-	};
+	}
 
-	const formDefaultValues: Partial<CategoryFormInput> | undefined = drawerState
+	const formDefaultValues: Partial<CategoryFormValues> | undefined = drawerState
 		? drawerState.mode === "edit"
 			? {
 					name: drawerState.category.name,

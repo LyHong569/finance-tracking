@@ -23,14 +23,14 @@ import {
 import type { TCurrencyCode } from "@/types/interface";
 import { formatCurrencyAmount } from "@/utils/format-currency-amount";
 
-import type { Transaction } from "../interface";
+import type { ITransactionItem } from "../interface";
 
 interface Props {
-	transactions: Transaction[];
+	transactions: ITransactionItem[];
 	baseCurrency?: TCurrencyCode;
 	hasActiveFilters: boolean;
 	onReset: () => void;
-	onDelete?: (tx: Transaction) => void;
+	onDelete?: (tx: ITransactionItem) => void;
 }
 
 export const TransactionTable: React.FC<Props> = ({

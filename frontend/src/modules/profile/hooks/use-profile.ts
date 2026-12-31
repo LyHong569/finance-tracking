@@ -13,9 +13,9 @@ import {
 import type { IUserPreferences, IUserProfile, TProfileTab } from "../interface";
 import { useGetUserSettings } from "./use-get-user-settings";
 import type {
-	PasswordFormOutput,
-	PreferenceFormOutput,
-	ProfileFormOutput,
+	PasswordFormValues,
+	PreferenceFormValues,
+	ProfileFormValues,
 } from "./use-profile-form";
 import { useSaveUserSettings } from "./use-save-user-settings";
 
@@ -93,7 +93,7 @@ export const useProfile = () => {
 	};
 
 	const updateProfile = useCallback(
-		async (values: ProfileFormOutput) => {
+		async (values: ProfileFormValues) => {
 			const { firstName, lastName } = splitFullName(values.fullName);
 			const { error } = await authClient.updateUser({
 				name: values.fullName,
@@ -174,7 +174,7 @@ export const useProfile = () => {
 		toast.success("Profile photo removed");
 	}, [refetchSession]);
 
-	const updatePassword = useCallback(async (values: PasswordFormOutput) => {
+	const updatePassword = useCallback(async (values: PasswordFormValues) => {
 		const { error } = await authClient.changePassword({
 			currentPassword: values.currentPassword,
 			newPassword: values.newPassword,
@@ -191,7 +191,7 @@ export const useProfile = () => {
 	}, []);
 
 	const updatePreferences = useCallback(
-		async (values: PreferenceFormOutput) => {
+		async (values: PreferenceFormValues) => {
 			try {
 				const browserTz =
 					Intl.DateTimeFormat().resolvedOptions().timeZone || timezone;

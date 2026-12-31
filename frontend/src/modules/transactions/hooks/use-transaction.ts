@@ -15,8 +15,8 @@ import { getErrorMessage } from "@/utils/errors";
 
 import type {
 	CategoryOption,
+	ITransactionItem,
 	ITransactionTypeFilter,
-	Transaction,
 	WalletOption,
 } from "../interface";
 import { useDeleteTransaction } from "./use-delete-transaction";
@@ -160,7 +160,7 @@ export const useTransaction = (options: Props = {}) => {
 		transactionListQuery.data?.meta.totalPages ?? 1,
 	);
 
-	const transactions = useMemo<Transaction[]>(() => {
+	const transactions = useMemo<ITransactionItem[]>(() => {
 		return rawTransactions.map((tx) => {
 			const category = tx.categoryId ? categoryMap.get(tx.categoryId) : null;
 			const wallet = walletMap.get(tx.walletId);
@@ -261,7 +261,7 @@ export const useTransaction = (options: Props = {}) => {
 	);
 
 	const deleteTransaction = useCallback(
-		async (tx: Transaction) => {
+		async (tx: ITransactionItem) => {
 			try {
 				await deleteTransactionMutation.mutateAsync(tx.id);
 				toast.success(`Transaction ${tx.no} deleted`);

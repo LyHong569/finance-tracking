@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/button";
 
 import { ACCEPTED_AVATAR_TYPES, getInitials } from "../constants";
 import {
-	type ProfileFormOutput,
+	type ProfileFormValues,
 	useProfileForm,
 } from "../hooks/use-profile-form";
 import type { IUserProfile } from "../interface";
 
 export interface IProfileInfoFormProps {
 	profile: IUserProfile;
-	onSubmit: (values: ProfileFormOutput) => void | Promise<void>;
+	onSubmit: (values: ProfileFormValues) => void | Promise<void>;
 	onAvatarChange: (file: File) => void;
 	onAvatarRemove: () => void;
 }

@@ -15,8 +15,7 @@ import { CATEGORY_TYPE_FILTERS } from "@/configs/data";
 
 import { CATEGORY_COLOR_OPTIONS, CATEGORY_ICON_OPTIONS } from "../constants";
 import {
-	type CategoryFormInput,
-	type CategoryFormOutput,
+	type CategoryFormValues,
 	useCategoryForm,
 } from "../hooks/use-category-form";
 import type { ICategoryItem } from "../interface";
@@ -24,12 +23,12 @@ import type { ICategoryItem } from "../interface";
 const NO_PARENT_VALUE = "__NONE__";
 
 export interface ICategoryFormProps {
-	defaultValues?: Partial<CategoryFormInput>;
+	defaultValues?: Partial<CategoryFormValues>;
 	isEditing?: boolean;
 	editingId?: string;
 	parentCategories: ICategoryItem[];
 	submitLabel?: string;
-	onSubmit: (data: CategoryFormOutput) => void | Promise<void>;
+	onSubmit: (data: CategoryFormValues) => void | Promise<void>;
 	onCancel?: () => void;
 }
 

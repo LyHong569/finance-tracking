@@ -29,19 +29,6 @@ export interface IBudgetItem {
 	history?: IBudgetPeriodHistoryItem[];
 }
 
-export interface IBudgetStats {
-	totalBudgeted: number;
-	totalSpent: number;
-	remaining: number;
-	utilizationPercent: number;
-	activeCount: number;
-	onTrackCount: number;
-	nearLimitCount: number;
-	overLimitCount: number;
-	daysLeftInMonth: number;
-	currentMonthLabel: string;
-}
-
 export interface IApiBudget {
 	id: string;
 	userId: string;

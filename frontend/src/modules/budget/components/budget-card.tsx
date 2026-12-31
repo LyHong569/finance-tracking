@@ -4,11 +4,11 @@ import type React from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatCurrencyAmount } from "@/utils/format-currency-amount";
 
 import {
 	BUDGET_HEALTH_CONFIG,
 	BUDGET_PERIOD_LABELS,
-	formatUsd,
 	getBudgetHealth,
 	getCurrentPeriodWindow,
 	isBudgetExpired,
@@ -73,18 +73,18 @@ export const BudgetCard: React.FC<IBudgetCardProps> = ({
 			<div className="space-y-2">
 				<div className="flex items-end justify-between gap-2">
 					<h3 className="tabular-nums">
-						{formatUsd(budget.spent)}{" "}
+						{formatCurrencyAmount(budget.spent)}{" "}
 						<span className="font-normal text-neutral text-sm">
-							/ {formatUsd(budget.amount)}
+							/ {formatCurrencyAmount(budget.amount)}
 						</span>
 					</h3>
 					{safeDailySpend !== null ? (
 						<span className="shrink-0 font-light text-primary text-xs tabular-nums">
-							{formatUsd(safeDailySpend)} / day safe
+							{formatCurrencyAmount(safeDailySpend)} / day safe
 						</span>
 					) : remaining < 0 ? (
 						<span className="shrink-0 font-light text-error text-xs tabular-nums">
-							{formatUsd(Math.abs(remaining))} over
+							{formatCurrencyAmount(Math.abs(remaining))} over
 						</span>
 					) : null}
 				</div>
@@ -102,8 +102,8 @@ export const BudgetCard: React.FC<IBudgetCardProps> = ({
 				<span className="block font-light text-neutral text-xs tabular-nums">
 					{usedPercent}% used ·{" "}
 					{remaining >= 0
-						? `${formatUsd(remaining)} remaining`
-						: `${formatUsd(Math.abs(remaining))} over limit`}
+						? `${formatCurrencyAmount(remaining)} remaining`
+						: `${formatCurrencyAmount(Math.abs(remaining))} over limit`}
 				</span>
 			</div>
 

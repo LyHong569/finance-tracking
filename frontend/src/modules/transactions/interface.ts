@@ -20,7 +20,7 @@ export interface WalletOption {
 	currency: TCurrencyCode;
 }
 
-export interface Transaction {
+export interface ITransactionItem {
 	id: string;
 	no: string;
 	category: string;

@@ -16,3 +16,15 @@ export const getDateFormat = (
 		.locale(locale)
 		.format(format || DATE_FORMATS.style1);
 };
+
+export const formatDateRangeLabel = (
+	startDate: string,
+	endDate: string,
+): string => {
+	const start = dayjs(startDate);
+	const end = dayjs(endDate);
+	if (start.year() === end.year()) {
+		return `${start.format("MMM D")} – ${end.format("MMM D, YYYY")}`;
+	}
+	return `${start.format("MMM D, YYYY")} – ${end.format("MMM D, YYYY")}`;
+};

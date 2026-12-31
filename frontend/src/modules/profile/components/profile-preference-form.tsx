@@ -8,14 +8,14 @@ import {
 	THEME_OPTIONS,
 } from "../constants";
 import {
-	type PreferenceFormOutput,
+	type PreferenceFormValues,
 	usePreferenceForm,
 } from "../hooks/use-profile-form";
 import type { IUserPreferences } from "../interface";
 
 export interface IProfilePreferenceFormProps {
 	preferences: IUserPreferences;
-	onSubmit: (values: PreferenceFormOutput) => void | Promise<void>;
+	onSubmit: (values: PreferenceFormValues) => void | Promise<void>;
 }
 
 export const ProfilePreferenceForm: React.FC<IProfilePreferenceFormProps> = ({

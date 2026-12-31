@@ -2,17 +2,22 @@ import { cn } from "cn";
 import type React from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { formatCurrencyAmount } from "@/utils/format-currency-amount";
 
-import { formatUsd } from "../constants";
-import type { IBudgetStats } from "../interface";
-
-export interface IBudgetStatsSectionProps {
-	stats: IBudgetStats;
+export interface IBudgetStats {
+	totalBudgeted: number;
+	totalSpent: number;
+	remaining: number;
+	utilizationPercent: number;
+	activeCount: number;
+	onTrackCount: number;
+	nearLimitCount: number;
+	overLimitCount: number;
+	daysLeftInMonth: number;
+	currentMonthLabel: string;
 }
 
-export const BudgetStatsSection: React.FC<IBudgetStatsSectionProps> = ({
-	stats,
-}) => {
+export const BudgetStatsSection: React.FC<IBudgetStats> = (props) => {
 	const {
 		totalBudgeted,
 		totalSpent,
@@ -24,14 +29,14 @@ export const BudgetStatsSection: React.FC<IBudgetStatsSectionProps> = ({
 		overLimitCount,
 		daysLeftInMonth,
 		currentMonthLabel,
-	} = stats;
+	} = props;
 
 	return (
 		<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
 			<div className="space-y-1 rounded-xl border border-border bg-card p-5">
 				<h6 className="font-normal text-neutral text-sm">Total Budgeted</h6>
 				<h2 className="font-medium text-3xl tabular-nums">
-					{formatUsd(totalBudgeted)}
+					{formatCurrencyAmount(totalBudgeted)}
 				</h2>
 				<span className="font-light text-neutral text-sm">
 					{activeCount === 1
@@ -43,7 +48,7 @@ export const BudgetStatsSection: React.FC<IBudgetStatsSectionProps> = ({
 			<div className="space-y-1 rounded-xl border border-border bg-card p-5">
 				<h6 className="font-normal text-neutral text-sm">Total Spent</h6>
 				<h2 className="font-medium text-3xl tabular-nums">
-					{formatUsd(totalSpent)}
+					{formatCurrencyAmount(totalSpent)}
 				</h2>
 				<span className="font-light text-neutral text-sm tabular-nums">
 					{utilizationPercent.toFixed(1)}% utilized
@@ -58,7 +63,7 @@ export const BudgetStatsSection: React.FC<IBudgetStatsSectionProps> = ({
 						remaining < 0 ? "text-error" : "text-primary",
 					)}
 				>
-					{formatUsd(remaining)}
+					{formatCurrencyAmount(remaining)}
 				</h2>
 				<span className="font-light text-neutral text-sm">
 					{daysLeftInMonth === 1

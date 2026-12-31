@@ -4,11 +4,11 @@ import type React from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatCurrencyAmount } from "@/utils/format-currency-amount";
 
 import {
 	BUDGET_HEALTH_CONFIG,
 	BUDGET_PERIOD_LABELS,
-	formatUsd,
 	getBudgetHealth,
 	getBudgetHistory,
 } from "../constants";
@@ -37,7 +37,7 @@ export const BudgetHistoryDrawer: React.FC<IBudgetHistoryDrawerProps> = ({
 				<div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background p-3.5 text-xs">
 					<div className="space-y-0.5">
 						<p className="font-medium text-foreground text-sm">
-							{formatUsd(budget.amount)}{" "}
+							{formatCurrencyAmount(budget.amount)}{" "}
 							<span className="font-normal text-neutral">
 								/ {periodLabel.toLowerCase()}
 							</span>
@@ -104,9 +104,9 @@ export const BudgetHistoryDrawer: React.FC<IBudgetHistoryDrawerProps> = ({
 								<div className="space-y-1.5">
 									<div className="flex items-baseline justify-between gap-2 text-sm tabular-nums">
 										<span className="font-medium">
-											{formatUsd(item.spent)}{" "}
+											{formatCurrencyAmount(item.spent)}{" "}
 											<span className="font-normal text-neutral text-xs">
-												/ {formatUsd(item.amount)}
+												/ {formatCurrencyAmount(item.amount)}
 											</span>
 										</span>
 										<span
@@ -117,8 +117,8 @@ export const BudgetHistoryDrawer: React.FC<IBudgetHistoryDrawerProps> = ({
 										>
 											{usedPercent}% ·{" "}
 											{remaining >= 0
-												? `${formatUsd(remaining)} left`
-												: `${formatUsd(Math.abs(remaining))} over`}
+												? `${formatCurrencyAmount(remaining)} left`
+												: `${formatCurrencyAmount(Math.abs(remaining))} over`}
 										</span>
 									</div>
 

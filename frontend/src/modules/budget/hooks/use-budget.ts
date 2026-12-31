@@ -9,6 +9,7 @@ import { useGetTransactionList } from "@/modules/transactions/hooks/use-get-tran
 import type { IApiTransaction } from "@/modules/transactions/interface";
 import { getErrorMessage } from "@/utils/errors";
 
+import type { IBudgetStats } from "../components/budget-stats-section";
 import {
 	getBudgetHealth,
 	getCurrentPeriodWindow,
@@ -17,7 +18,6 @@ import {
 import type {
 	IApiBudget,
 	IBudgetItem,
-	IBudgetStats,
 	TBudgetLifecycle,
 	TBudgetPeriodFilter,
 } from "../interface";

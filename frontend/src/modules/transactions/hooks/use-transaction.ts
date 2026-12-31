@@ -28,7 +28,7 @@ import {
 } from "./use-save-transaction";
 import type { TransactionFormOutput } from "./use-transaction-form";
 
-const DEFAULT_ITEMS_PER_PAGE = 10;
+const DEFAULT_ITEMS_PER_PAGE = 50;
 
 const resolveCategoryIcon = (icon: string | null) => {
 	if (icon && icon in CATEGORY_ICON_MAP) {

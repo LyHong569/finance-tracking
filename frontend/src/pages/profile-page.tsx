@@ -13,6 +13,7 @@ export default function ProfilePage() {
 		profile,
 		preferences,
 		isLoadingSettings,
+		hasTransactions,
 		setActiveTab,
 		updateProfile,
 		updateAvatar,
@@ -69,6 +70,7 @@ export default function ProfilePage() {
 								: `${preferences.defaultCurrency}-${preferences.dateFormat}`
 						}
 						preferences={preferences}
+						isCurrencyLocked={hasTransactions}
 						onSubmit={updatePreferences}
 					/>
 				</TabsContent>

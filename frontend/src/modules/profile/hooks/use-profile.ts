@@ -3,6 +3,7 @@ import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
 import { useAuth } from "@/modules/auth/hooks/use-auth";
+import { useGetTransactionList } from "@/modules/transactions/hooks/use-get-transaction-list";
 import { getErrorMessage } from "@/utils/errors";
 
 import {
@@ -57,7 +58,9 @@ export const useProfile = () => {
 	);
 
 	const userSettingsQuery = useGetUserSettings();
+	const transactionsCheckQuery = useGetTransactionList({ page: 1, limit: 1 });
 	const saveUserSettingsMutation = useSaveUserSettings();
+	const hasTransactions = (transactionsCheckQuery.data?.meta.total ?? 0) > 0;
 
 	useEffect(() => {
 		if (userSettingsQuery.error) {
@@ -218,6 +221,7 @@ export const useProfile = () => {
 		profile,
 		preferences,
 		isLoadingSettings: userSettingsQuery.isLoading,
+		hasTransactions,
 		setActiveTab,
 		updateProfile,
 		updateAvatar,

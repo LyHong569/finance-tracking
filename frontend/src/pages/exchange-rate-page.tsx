@@ -1,6 +1,17 @@
-import { IconPlus, IconX } from "@tabler/icons-react";
+import { IconPlus, IconTrash, IconX } from "@tabler/icons-react";
 import { useState } from "react";
 
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogMedia,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
 	Drawer,
@@ -33,9 +44,13 @@ export default function ExchangeRatePage() {
 
 	const [drawerState, setDrawerState] =
 		useState<TExchangeRateDrawerState>(null);
+	const [deletingRate, setDeletingRate] = useState<IExchangeRateItem | null>(
+		null,
+	);
 
 	const {
 		rates,
+		isDeleting,
 		pairSummaries,
 		activeRateIds,
 		getActiveRate,
@@ -108,7 +123,7 @@ export default function ExchangeRatePage() {
 						rates={rates}
 						activeRateIds={activeRateIds}
 						onEdit={handleOpenEdit}
-						onDelete={deleteRate}
+						onDelete={(rate) => setDeletingRate(rate)}
 					/>
 				</div>
 			</section>
@@ -163,6 +178,47 @@ export default function ExchangeRatePage() {
 					)}
 				</DrawerContent>
 			</Drawer>
+
+			<AlertDialog
+				open={Boolean(deletingRate)}
+				onOpenChange={(open) => {
+					if (!open && !isDeleting) setDeletingRate(null);
+				}}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogMedia className="bg-destructive/10 text-destructive">
+							<IconTrash className="size-5" />
+						</AlertDialogMedia>
+						<AlertDialogTitle>Delete exchange rate?</AlertDialogTitle>
+						<AlertDialogDescription>
+							{deletingRate && (
+								<>
+									This will permanently remove the{" "}
+									<span className="font-medium text-foreground">
+										{deletingRate.baseCode} / {deletingRate.quoteCode}
+									</span>{" "}
+									rate from {deletingRate.effectiveDate}.
+								</>
+							)}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							variant="destructive"
+							disabled={isDeleting}
+							onClick={async () => {
+								if (!deletingRate) return;
+								await deleteRate(deletingRate);
+								setDeletingRate(null);
+							}}
+						>
+							{isDeleting ? "Deleting..." : "Delete"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }

@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { mapApiCategory } from "@/modules/category/hooks/use-category";
 import { useGetCategoryList } from "@/modules/category/hooks/use-get-category-list";
 import type { ICategoryItem } from "@/modules/category/interface";
-import { useGetTransactionList } from "@/modules/transactions/hooks/use-get-transaction-list";
 import type { IApiTransaction } from "@/modules/transactions/interface";
 import { getErrorMessage } from "@/utils/errors";
 
@@ -60,8 +59,6 @@ export const computeBudgetSpent = (
 const toBudgetItem = (
 	budget: IApiBudget,
 	categoryMap: Map<string, ICategoryItem>,
-	categoryParentMap: Map<string, string | null>,
-	expenseTransactions: IApiTransaction[],
 ): IBudgetItem => ({
 	id: budget.id,
 	name: budget.name,
@@ -70,7 +67,7 @@ const toBudgetItem = (
 		? (categoryMap.get(budget.categoryId)?.name ?? null)
 		: null,
 	amount: Number(budget.amount),
-	spent: computeBudgetSpent(budget, expenseTransactions, categoryParentMap),
+	spent: Number(budget.spent ?? 0),
 	period: budget.period,
 	startDate: budget.startDate,
 	endDate: budget.endDate,
@@ -88,10 +85,6 @@ export const useBudget = () => {
 
 	const budgetsQuery = useGetBudgetList({ limit: 100 });
 	const categoriesQuery = useGetCategoryList({ type: "expense" });
-	const transactionsQuery = useGetTransactionList({
-		type: "expense",
-		limit: 100,
-	});
 
 	const saveBudgetMutation = useSaveBudget();
 	const deleteBudgetMutation = useDeleteBudget();
@@ -109,17 +102,11 @@ export const useBudget = () => {
 		() => (categoriesQuery.data ?? []).map(mapApiCategory),
 		[categoriesQuery.data],
 	);
-	const expenseTransactions = transactionsQuery.data?.data ?? [];
 
 	const budgets = useMemo<IBudgetItem[]>(() => {
 		const categoryMap = new Map(expenseCategories.map((c) => [c.id, c]));
-		const categoryParentMap = new Map(
-			expenseCategories.map((c) => [c.id, c.parentId]),
-		);
-		return rawBudgets.map((b) =>
-			toBudgetItem(b, categoryMap, categoryParentMap, expenseTransactions),
-		);
-	}, [rawBudgets, expenseCategories, expenseTransactions]);
+		return rawBudgets.map((b) => toBudgetItem(b, categoryMap));
+	}, [rawBudgets, expenseCategories]);
 
 	const lifecycleCounts = useMemo(
 		() =>
@@ -271,19 +258,13 @@ export const useBudget = () => {
 	);
 
 	const refetch = useCallback(async () => {
-		await Promise.all([
-			budgetsQuery.refetch(),
-			categoriesQuery.refetch(),
-			transactionsQuery.refetch(),
-		]);
-	}, [budgetsQuery, categoriesQuery, transactionsQuery]);
+		await Promise.all([budgetsQuery.refetch(), categoriesQuery.refetch()]);
+	}, [budgetsQuery, categoriesQuery]);
 
 	return {
 		budgets,
-		isLoading:
-			budgetsQuery.isLoading ||
-			categoriesQuery.isLoading ||
-			transactionsQuery.isLoading,
+		isLoading: budgetsQuery.isLoading || categoriesQuery.isLoading,
+		isDeleting: deleteBudgetMutation.isPending,
 		expenseCategories,
 		searchQuery,
 		selectedCategoryId,

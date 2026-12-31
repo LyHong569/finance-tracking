@@ -12,6 +12,7 @@ import {
 	getBudgetHealth,
 	getBudgetHistory,
 } from "../constants";
+import { useGetBudgetHistory } from "../hooks/use-get-budget-history";
 import type { IBudgetItem, IBudgetPeriodHistoryItem } from "../interface";
 
 export interface IBudgetHistoryDrawerProps {
@@ -25,7 +26,17 @@ export const BudgetHistoryDrawer: React.FC<IBudgetHistoryDrawerProps> = ({
 	onViewLedger,
 	onClose,
 }) => {
-	const history = getBudgetHistory(budget);
+	const historyQuery = useGetBudgetHistory(budget.id);
+	const history: IBudgetPeriodHistoryItem[] = historyQuery.data?.periods
+		? historyQuery.data.periods.map((period) => ({
+				startDate: period.startDate,
+				endDate: period.endDate,
+				label: period.label,
+				isCurrent: period.isCurrent,
+				amount: Number(period.amount),
+				spent: Number(period.spent),
+			}))
+		: getBudgetHistory(budget);
 	const overLimitCount = history.filter(
 		(item) => getBudgetHealth(item.spent, item.amount) === "over",
 	).length;

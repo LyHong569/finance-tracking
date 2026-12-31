@@ -1,7 +1,18 @@
-import { IconX } from "@tabler/icons-react";
+import { IconTrash, IconX } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogMedia,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
 	Drawer,
@@ -37,8 +48,12 @@ export default function BudgetPage() {
 	const swipeDirection = isMobile ? "down" : "right";
 
 	const [drawerState, setDrawerState] = useState<TBudgetDrawerState>(null);
+	const [deletingBudget, setDeletingBudget] = useState<IBudgetItem | null>(
+		null,
+	);
 
 	const {
+		isDeleting,
 		expenseCategories,
 		searchQuery,
 		selectedCategoryId,
@@ -123,7 +138,7 @@ export default function BudgetPage() {
 							onViewLedger={() => navigate({ to: ROUTES.TRANSACTIONS })}
 							onViewHistory={() => handleOpenHistory(budget)}
 							onEdit={() => handleOpenEdit(budget)}
-							onDelete={() => deleteBudget(budget)}
+							onDelete={() => setDeletingBudget(budget)}
 						/>
 					))}
 				</div>
@@ -202,6 +217,47 @@ export default function BudgetPage() {
 					)}
 				</DrawerContent>
 			</Drawer>
+
+			<AlertDialog
+				open={Boolean(deletingBudget)}
+				onOpenChange={(open) => {
+					if (!open && !isDeleting) setDeletingBudget(null);
+				}}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogMedia className="bg-destructive/10 text-destructive">
+							<IconTrash className="size-5" />
+						</AlertDialogMedia>
+						<AlertDialogTitle>Delete budget?</AlertDialogTitle>
+						<AlertDialogDescription>
+							{deletingBudget && (
+								<>
+									This will permanently remove{" "}
+									<span className="font-medium text-foreground">
+										{deletingBudget.name}
+									</span>
+									. Your existing transactions will not be affected.
+								</>
+							)}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							variant="destructive"
+							disabled={isDeleting}
+							onClick={async () => {
+								if (!deletingBudget) return;
+								await deleteBudget(deletingBudget);
+								setDeletingBudget(null);
+							}}
+						>
+							{isDeleting ? "Deleting..." : "Delete"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }

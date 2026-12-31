@@ -168,6 +168,7 @@ export const useExchangeRate = () => {
 	return {
 		rates: sortedRates,
 		isLoading: exchangeRatesQuery.isLoading,
+		isDeleting: deleteExchangeRateMutation.isPending,
 		pairSummaries,
 		activeRateIds,
 		getActiveRate,

@@ -15,11 +15,13 @@ import type { IUserPreferences } from "../interface";
 
 export interface IProfilePreferenceFormProps {
 	preferences: IUserPreferences;
+	isCurrencyLocked?: boolean;
 	onSubmit: (values: PreferenceFormValues) => void | Promise<void>;
 }
 
 export const ProfilePreferenceForm: React.FC<IProfilePreferenceFormProps> = ({
 	preferences,
+	isCurrencyLocked = false,
 	onSubmit,
 }) => {
 	const form = usePreferenceForm({
@@ -55,10 +57,18 @@ export const ProfilePreferenceForm: React.FC<IProfilePreferenceFormProps> = ({
 			<div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2">
 				<form.AppField name="defaultCurrency">
 					{(field) => (
-						<field.ButtonGroupField
-							label="Default Currency"
-							options={CURRENCY_OPTIONS}
-						/>
+						<div className="space-y-1">
+							<field.ButtonGroupField
+								label="Default Currency"
+								options={CURRENCY_OPTIONS}
+								disabled={isCurrencyLocked}
+							/>
+							{isCurrencyLocked && (
+								<p className="text-neutral text-xs">
+									Base currency can&apos;t be changed once transactions exist.
+								</p>
+							)}
+						</div>
 					)}
 				</form.AppField>
 

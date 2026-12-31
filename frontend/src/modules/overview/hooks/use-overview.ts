@@ -49,7 +49,6 @@ const formatPercentDelta = (
 };
 
 export const useOverview = () => {
-	// shortcut: aggregates overview metrics client-side from latest 100 transactions/budgets; add a dedicated backend summary endpoint when history scales.
 	const walletsQuery = useGetWalletList();
 	const transactionsQuery = useGetTransactionList({ limit: 100 });
 	const budgetsQuery = useGetBudgetList({ limit: 100 });

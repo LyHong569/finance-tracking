@@ -8,6 +8,8 @@ export const BUDGET_QUERY_KEYS = {
 	all: ["budgets"] as const,
 	list: (options?: QueryParams) =>
 		[...BUDGET_QUERY_KEYS.all, "list", options ?? {}] as const,
+	history: (id: ID, limit?: number) =>
+		[...BUDGET_QUERY_KEYS.all, "history", id, limit ?? 12] as const,
 };
 
 const getBudgets = async (options?: QueryParams, signal?: AbortSignal) => {

@@ -29,13 +29,16 @@ export interface ITransactionItem {
 	wallet: string;
 	walletId: string;
 	destinationWallet?: string;
+	destinationWalletId: string | null;
 	walletType: string;
 	date: string;
 	amount: number;
+	destinationAmount: number | null;
 	baseAmount: number;
 	currency: TCurrencyCode;
 	type: ITransactionType;
 	note: string;
+	rawNote: string;
 }
 
 export interface IApiTransaction {

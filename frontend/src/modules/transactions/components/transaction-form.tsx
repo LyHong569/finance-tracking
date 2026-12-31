@@ -41,6 +41,7 @@ interface Props {
 	baseCurrency?: TCurrencyCode;
 	exchangeRates?: IApiExchangeRate[];
 	defaultValues?: Partial<TransactionFormInput>;
+	isEditing?: boolean;
 	submitLabel?: string;
 	onSubmit: (data: TransactionFormOutput) => void | Promise<void>;
 	onCancel?: () => void;
@@ -52,6 +53,7 @@ export const TransactionForm: React.FC<Props> = ({
 	baseCurrency = "USD",
 	exchangeRates = [],
 	defaultValues,
+	isEditing = false,
 	submitLabel = "Save Transaction",
 	onSubmit,
 	onCancel,
@@ -60,6 +62,9 @@ export const TransactionForm: React.FC<Props> = ({
 	const destinationAmountId = useId();
 	const [inputCurrencyOverride, setInputCurrencyOverride] =
 		useState<TCurrencyCode | null>(null);
+	const lockedCurrency = isEditing
+		? wallets.find((w) => w.id === defaultValues?.walletId)?.currency
+		: undefined;
 
 	const form = useTransactionForm({
 		defaultValues,
@@ -171,6 +176,7 @@ export const TransactionForm: React.FC<Props> = ({
 						<field.ButtonGroupField
 							label="Transaction Type"
 							options={TRANSACTION_FORM_TYPE_OPTIONS}
+							disabled={isEditing}
 						/>
 					)}
 				</form.AppField>
@@ -221,7 +227,14 @@ export const TransactionForm: React.FC<Props> = ({
 											</SelectTrigger>
 											<SelectContent>
 												{wallets.map((w) => (
-													<SelectItem key={w.id} value={w.id}>
+													<SelectItem
+														key={w.id}
+														value={w.id}
+														disabled={
+															Boolean(lockedCurrency) &&
+															w.currency !== lockedCurrency
+														}
+													>
 														<div className="flex items-center gap-2">
 															<IconWallet className="size-4 text-neutral" />
 															<span>{w.name}</span>
@@ -334,6 +347,7 @@ export const TransactionForm: React.FC<Props> = ({
 																<button
 																	key={code}
 																	type="button"
+																	disabled={isEditing}
 																	onClick={() => {
 																		const nextOverride =
 																			code === walletCurrency ? null : code;
@@ -348,7 +362,7 @@ export const TransactionForm: React.FC<Props> = ({
 																		}
 																	}}
 																	className={cn(
-																		"rounded px-2 py-1 font-medium text-xs transition-colors",
+																		"rounded px-2 py-1 font-medium text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50",
 																		isActive
 																			? "bg-primary text-white shadow-xs"
 																			: "hover:text-foreground",

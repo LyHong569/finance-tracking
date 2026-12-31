@@ -2,6 +2,7 @@ import {
 	IconArrowsLeftRight,
 	IconChevronLeft,
 	IconChevronRight,
+	IconEdit,
 	IconReceipt,
 	IconTrash,
 	IconTrendingDown,
@@ -31,6 +32,7 @@ interface Props {
 	hasActiveFilters: boolean;
 	onReset: () => void;
 	onDelete?: (tx: ITransactionItem) => void;
+	onEdit?: (tx: ITransactionItem) => void;
 }
 
 export const TransactionTable: React.FC<Props> = ({
@@ -39,6 +41,7 @@ export const TransactionTable: React.FC<Props> = ({
 	hasActiveFilters,
 	onReset,
 	onDelete,
+	onEdit,
 }) => {
 	return (
 		<Table>
@@ -153,6 +156,18 @@ export const TransactionTable: React.FC<Props> = ({
 								</TableCell>
 
 								<TableCell className="pr-4 text-right">
+									{onEdit && (
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon"
+											onClick={() => onEdit(tx)}
+											className="size-8 text-neutral opacity-60 transition-opacity hover:text-primary group-hover:opacity-100"
+										>
+											<IconEdit className="size-4" />
+											<span className="sr-only">Edit</span>
+										</Button>
+									)}
 									{onDelete && (
 										<Button
 											type="button"

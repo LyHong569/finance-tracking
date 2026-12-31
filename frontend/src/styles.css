@@ -115,7 +115,6 @@ body {
 }
 
 :root {
-  /* Core shadcn / Tailwind tokens (RielFlow Light) */
   --background: #F7FAF8;
   --foreground: #171D19;
   --card: #FFFFFF;

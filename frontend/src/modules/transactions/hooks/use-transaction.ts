@@ -22,7 +22,8 @@ import type {
 import { useDeleteTransaction } from "./use-delete-transaction";
 import { useGetTransactionList } from "./use-get-transaction-list";
 import {
-	type SaveTransactionPayload,
+	type CreateTransactionPayload,
+	type UpdateTransactionPayload,
 	useSaveTransaction,
 } from "./use-save-transaction";
 import type { TransactionFormOutput } from "./use-transaction-form";
@@ -178,15 +179,19 @@ export const useTransaction = (options: Props = {}) => {
 				wallet: wallet?.name ?? "Unknown Wallet",
 				walletId: tx.walletId,
 				destinationWallet: destinationWallet?.name,
+				destinationWalletId: tx.destinationWalletId,
 				walletType: destinationWallet
 					? `→ ${destinationWallet.name}`
 					: (wallet?.type ?? tx.currency),
 				date: dayjs(tx.createdAt).format("MMM DD, YYYY"),
 				amount: Number(tx.amount),
+				destinationAmount:
+					tx.destinationAmount !== null ? Number(tx.destinationAmount) : null,
 				baseAmount: Number(tx.baseAmount),
 				currency: tx.currency,
 				type: tx.type,
 				note: tx.note || (isTransfer ? "Wallet transfer" : "—"),
+				rawNote: tx.note ?? "",
 			};
 		});
 	}, [rawTransactions, categoryMap, walletMap]);
@@ -228,7 +233,7 @@ export const useTransaction = (options: Props = {}) => {
 			}
 
 			try {
-				const body: SaveTransactionPayload =
+				const body: CreateTransactionPayload =
 					values.type === "transfer"
 						? {
 								type: "transfer",
@@ -258,6 +263,40 @@ export const useTransaction = (options: Props = {}) => {
 			}
 		},
 		[walletMap, saveTransactionMutation],
+	);
+
+	const updateTransaction = useCallback(
+		async (id: string, values: TransactionFormOutput) => {
+			try {
+				const body: UpdateTransactionPayload =
+					values.type === "transfer"
+						? {
+								walletId: values.walletId,
+								...(values.destinationWalletId
+									? { destinationWalletId: values.destinationWalletId }
+									: {}),
+								amount: String(values.amount),
+								...(values.destinationAmount !== null
+									? { destinationAmount: String(values.destinationAmount) }
+									: {}),
+								note: values.note,
+							}
+						: {
+								walletId: values.walletId,
+								...(values.categoryId ? { categoryId: values.categoryId } : {}),
+								amount: String(values.amount),
+								note: values.note,
+							};
+
+				await saveTransactionMutation.mutateAsync({ id, body });
+				toast.success("Transaction updated");
+				return true;
+			} catch (error) {
+				toast.error(getErrorMessage(error, "Failed to update transaction"));
+				return false;
+			}
+		},
+		[saveTransactionMutation],
 	);
 
 	const deleteTransaction = useCallback(
@@ -323,6 +362,7 @@ export const useTransaction = (options: Props = {}) => {
 		handleTypeChange,
 		resetFilters,
 		createTransaction,
+		updateTransaction,
 		deleteTransaction,
 
 		totalIncome,

@@ -1,7 +1,18 @@
-import { IconPlus, IconX } from "@tabler/icons-react";
+import { IconPlus, IconTrash, IconX } from "@tabler/icons-react";
 import type React from "react";
 import { useState } from "react";
 
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogMedia,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
 	Drawer,
@@ -10,7 +21,6 @@ import {
 	DrawerDescription,
 	DrawerHeader,
 	DrawerTitle,
-	DrawerTrigger,
 } from "@/components/ui/drawer";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { IApiExchangeRate } from "@/modules/exchange-rate/interface";
@@ -22,18 +32,30 @@ import {
 	TransactionTable,
 } from "@/modules/transactions/components/transaction-table";
 import { useTransaction } from "@/modules/transactions/hooks/use-transaction";
-import type { TransactionFormOutput } from "@/modules/transactions/hooks/use-transaction-form";
+import type {
+	TransactionFormInput,
+	TransactionFormOutput,
+} from "@/modules/transactions/hooks/use-transaction-form";
 import type {
 	CategoryOption,
+	ITransactionItem,
 	WalletOption,
 } from "@/modules/transactions/interface";
 import type { TCurrencyCode } from "@/types/interface";
+import { formatCurrencyAmount } from "@/utils/format-currency-amount";
+
+type TTransactionDrawerState =
+	| { mode: "create" }
+	| { mode: "edit"; transaction: ITransactionItem }
+	| null;
 
 export default function TransactionPage() {
-	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+	const [drawerState, setDrawerState] = useState<TTransactionDrawerState>(null);
+	const [deletingTx, setDeletingTx] = useState<ITransactionItem | null>(null);
 
 	const {
 		transactions,
+		isDeleting,
 		categoryOptions,
 		walletOptions,
 		exchangeRates,
@@ -57,24 +79,46 @@ export default function TransactionPage() {
 		handleTypeChange,
 		resetFilters,
 		createTransaction,
+		updateTransaction,
 		deleteTransaction,
 	} = useTransaction();
+
+	const handleSubmitTransaction = async (values: TransactionFormOutput) => {
+		if (!drawerState) return;
+		const ok =
+			drawerState.mode === "edit"
+				? await updateTransaction(drawerState.transaction.id, values)
+				: await createTransaction(values);
+		if (ok) setDrawerState(null);
+	};
+
+	const formDefaultValues: Partial<TransactionFormInput> | undefined =
+		drawerState?.mode === "edit"
+			? {
+					type: drawerState.transaction.type,
+					walletId: drawerState.transaction.walletId,
+					categoryId: drawerState.transaction.categoryId,
+					destinationWalletId: drawerState.transaction.destinationWalletId,
+					amount: drawerState.transaction.amount,
+					destinationAmount: drawerState.transaction.destinationAmount,
+					note: drawerState.transaction.rawNote,
+				}
+			: undefined;
 
 	return (
 		<div className="space-y-6">
 			<TransactionHeader
 				title="Transactions"
 				description="Keep track of your daily multi-account transactions and cash flow."
-				isDrawerOpen={isDrawerOpen}
-				onDrawerOpenChange={setIsDrawerOpen}
+				drawerState={drawerState}
+				onOpenCreate={() => setDrawerState({ mode: "create" })}
+				onCloseDrawer={() => setDrawerState(null)}
 				categories={categoryOptions}
 				wallets={walletOptions}
 				baseCurrency={baseCurrency}
 				exchangeRates={exchangeRates}
-				onCreateTransaction={async (values: TransactionFormOutput) => {
-					const ok = await createTransaction(values);
-					if (ok) setIsDrawerOpen(false);
-				}}
+				formDefaultValues={formDefaultValues}
+				onSubmitTransaction={handleSubmitTransaction}
 			/>
 
 			<TransactionStats
@@ -105,8 +149,11 @@ export default function TransactionPage() {
 					baseCurrency={baseCurrency}
 					hasActiveFilters={hasActiveFilters}
 					onReset={resetFilters}
+					onEdit={(tx) => {
+						setDrawerState({ mode: "edit", transaction: tx });
+					}}
 					onDelete={(tx) => {
-						void deleteTransaction(tx);
+						setDeletingTx(tx);
 					}}
 				/>
 
@@ -118,6 +165,49 @@ export default function TransactionPage() {
 					onPageChange={setCurrentPage}
 				/>
 			</div>
+
+			<AlertDialog
+				open={Boolean(deletingTx)}
+				onOpenChange={(open) => {
+					if (!open && !isDeleting) setDeletingTx(null);
+				}}
+			>
+				<AlertDialogContent>
+					<AlertDialogHeader>
+						<AlertDialogMedia className="bg-destructive/10 text-destructive">
+							<IconTrash className="size-5" />
+						</AlertDialogMedia>
+						<AlertDialogTitle>Delete transaction?</AlertDialogTitle>
+						<AlertDialogDescription>
+							{deletingTx && (
+								<>
+									This will permanently delete{" "}
+									<span className="font-medium text-foreground">
+										{deletingTx.no}
+									</span>{" "}
+									(
+									{formatCurrencyAmount(deletingTx.amount, deletingTx.currency)}{" "}
+									· {deletingTx.category}) and update your wallet balance.
+								</>
+							)}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter>
+						<AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+						<AlertDialogAction
+							variant="destructive"
+							disabled={isDeleting}
+							onClick={async () => {
+								if (!deletingTx) return;
+								await deleteTransaction(deletingTx);
+								setDeletingTx(null);
+							}}
+						>
+							{isDeleting ? "Deleting..." : "Delete"}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 		</div>
 	);
 }
@@ -125,28 +215,33 @@ export default function TransactionPage() {
 interface TransactionHeaderProps {
 	title: string;
 	description?: string;
-	isDrawerOpen: boolean;
-	onDrawerOpenChange: (open: boolean) => void;
+	drawerState: TTransactionDrawerState;
+	onOpenCreate: () => void;
+	onCloseDrawer: () => void;
 	categories: CategoryOption[];
 	wallets: WalletOption[];
 	baseCurrency: TCurrencyCode;
 	exchangeRates: IApiExchangeRate[];
-	onCreateTransaction: (data: TransactionFormOutput) => void | Promise<void>;
+	formDefaultValues?: Partial<TransactionFormInput>;
+	onSubmitTransaction: (data: TransactionFormOutput) => void | Promise<void>;
 }
 
 const TransactionHeader: React.FC<TransactionHeaderProps> = ({
 	title,
 	description,
-	isDrawerOpen,
-	onDrawerOpenChange,
+	drawerState,
+	onOpenCreate,
+	onCloseDrawer,
 	categories,
 	wallets,
 	baseCurrency,
 	exchangeRates,
-	onCreateTransaction,
+	formDefaultValues,
+	onSubmitTransaction,
 }) => {
 	const isMobile = useIsMobile();
 	const swipeDirection = isMobile ? "down" : "right";
+	const isEditing = drawerState?.mode === "edit";
 
 	return (
 		<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -159,30 +254,34 @@ const TransactionHeader: React.FC<TransactionHeaderProps> = ({
 				)}
 			</div>
 
+			<Button
+				type="button"
+				size="lg"
+				onClick={onOpenCreate}
+				className="bg-primary text-white shadow-primary/20 shadow-sm hover:bg-primary/90"
+			>
+				<IconPlus stroke={2} className="mr-1.5 size-4" />
+				<span>New Entry</span>
+			</Button>
+
 			<Drawer
-				open={isDrawerOpen}
-				onOpenChange={onDrawerOpenChange}
+				open={Boolean(drawerState)}
+				onOpenChange={(open) => {
+					if (!open) onCloseDrawer();
+				}}
 				showSwipeHandle={isMobile}
 				swipeDirection={swipeDirection}
 			>
-				<DrawerTrigger
-					render={
-						<Button
-							className="bg-primary text-white shadow-primary/20 shadow-sm hover:bg-primary/90"
-							size="lg"
-						/>
-					}
-				>
-					<IconPlus stroke={2} className="mr-1.5 size-4" />
-					<span>New Entry</span>
-				</DrawerTrigger>
-
 				<DrawerContent className="overflow-hidden">
 					<DrawerHeader>
 						<div>
-							<DrawerTitle>New Transaction</DrawerTitle>
+							<DrawerTitle>
+								{isEditing ? "Edit Transaction" : "New Transaction"}
+							</DrawerTitle>
 							<DrawerDescription>
-								Record an income, expense, or transfer across your accounts.
+								{isEditing
+									? `Update details for ${drawerState.transaction.no}.`
+									: "Record an income, expense, or transfer across your accounts."}
 							</DrawerDescription>
 						</div>
 						<DrawerClose
@@ -200,12 +299,16 @@ const TransactionHeader: React.FC<TransactionHeaderProps> = ({
 					</DrawerHeader>
 
 					<TransactionForm
+						key={isEditing ? drawerState.transaction.id : "create"}
 						categories={categories}
 						wallets={wallets}
 						baseCurrency={baseCurrency}
 						exchangeRates={exchangeRates}
-						onSubmit={onCreateTransaction}
-						onCancel={() => onDrawerOpenChange(false)}
+						defaultValues={formDefaultValues}
+						isEditing={isEditing}
+						submitLabel={isEditing ? "Update Transaction" : "Save Transaction"}
+						onSubmit={onSubmitTransaction}
+						onCancel={onCloseDrawer}
 					/>
 				</DrawerContent>
 			</Drawer>

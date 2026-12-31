@@ -8,7 +8,7 @@ import type { TCurrencyCode } from "@/types/interface";
 import type { IApiTransaction, ITransactionType } from "../interface";
 import { TRANSACTION_QUERY_KEYS } from "./use-get-transaction-list";
 
-export interface SaveTransactionPayload {
+export interface CreateTransactionPayload {
 	type: ITransactionType;
 	walletId: string;
 	destinationWalletId?: string | null;
@@ -20,18 +20,27 @@ export interface SaveTransactionPayload {
 	note?: string;
 }
 
-export interface SaveTransactionVariables {
-	id?: ID;
-	body: SaveTransactionPayload;
+export interface UpdateTransactionPayload {
+	walletId?: string;
+	destinationWalletId?: string;
+	categoryId?: string;
+	amount?: string;
+	destinationAmount?: string;
+	exchangeRate?: string;
+	note?: string;
 }
 
-const requestCreateTransaction = async (body: SaveTransactionPayload) => {
+export type SaveTransactionVariables =
+	| { id?: undefined; body: CreateTransactionPayload }
+	| { id: ID; body: UpdateTransactionPayload };
+
+const requestCreateTransaction = async (body: CreateTransactionPayload) => {
 	return await api.post<IApiTransaction>("/api/transactions", body);
 };
 
 const requestUpdateTransaction = async (
 	id: ID,
-	body: Partial<SaveTransactionPayload>,
+	body: UpdateTransactionPayload,
 ) => {
 	return await api.patch<IApiTransaction>(`/api/transactions/${id}`, body);
 };
@@ -41,7 +50,7 @@ export const useSaveTransaction = () => {
 
 	return useMutation({
 		mutationFn: ({ id, body }: SaveTransactionVariables) => {
-			if (id) return requestUpdateTransaction(id, body);
+			if (id !== undefined) return requestUpdateTransaction(id, body);
 			return requestCreateTransaction(body);
 		},
 		onSuccess: () => {

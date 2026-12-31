@@ -42,7 +42,9 @@ interface Props {
 }
 
 export const useTransaction = (options: Props = {}) => {
-	const { itemsPerPage = DEFAULT_ITEMS_PER_PAGE } = options;
+	const [itemsPerPage, setItemsPerPage] = useState(
+		options.itemsPerPage ?? DEFAULT_ITEMS_PER_PAGE,
+	);
 
 	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -224,6 +226,11 @@ export const useTransaction = (options: Props = {}) => {
 		setCurrentPage(1);
 	}, []);
 
+	const handlePageSizeChange = useCallback((size: number) => {
+		setItemsPerPage(size);
+		setCurrentPage(1);
+	}, []);
+
 	const createTransaction = useCallback(
 		async (values: TransactionFormOutput) => {
 			const wallet = walletMap.get(values.walletId);
@@ -360,6 +367,7 @@ export const useTransaction = (options: Props = {}) => {
 		handleCategoryChange,
 		handleWalletChange,
 		handleTypeChange,
+		handlePageSizeChange,
 		resetFilters,
 		createTransaction,
 		updateTransaction,

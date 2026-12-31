@@ -14,6 +14,14 @@ import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import {
+	Select,
+	SelectContent,
+	SelectGroup,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
+import {
 	Table,
 	TableBody,
 	TableCell,
@@ -24,6 +32,7 @@ import {
 import type { TCurrencyCode } from "@/types/interface";
 import { formatCurrencyAmount } from "@/utils/format-currency-amount";
 
+import { TRANSACTION_PAGE_SIZE_OPTIONS } from "../constants";
 import type { ITransactionItem } from "../interface";
 
 interface Props {
@@ -218,6 +227,7 @@ interface TransactionPaginationProps {
 	totalPages: number;
 	itemsPerPage: number;
 	onPageChange: (page: number) => void;
+	onPageSizeChange: (size: number) => void;
 }
 
 export const TransactionPagination: React.FC<TransactionPaginationProps> = ({
@@ -226,19 +236,57 @@ export const TransactionPagination: React.FC<TransactionPaginationProps> = ({
 	totalPages,
 	itemsPerPage,
 	onPageChange,
+	onPageSizeChange,
 }) => {
 	return (
 		<div className="flex flex-col items-center justify-between gap-4 border-border border-t bg-neutral-50/50 px-4 py-3 sm:flex-row dark:bg-neutral-900/50">
-			<div className="text-neutral text-xs">
-				Showing{" "}
-				<span className="font-semibold text-foreground">
-					{totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}
-				</span>{" "}
-				to{" "}
-				<span className="font-semibold text-foreground">
-					{Math.min(currentPage * itemsPerPage, totalItems)}
-				</span>{" "}
-				of <span className="font-semibold text-foreground">{totalItems}</span>
+			<div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+				<div className="text-neutral text-xs tabular-nums">
+					Showing{" "}
+					<span className="font-semibold text-foreground">
+						{totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1}
+					</span>{" "}
+					to{" "}
+					<span className="font-semibold text-foreground">
+						{Math.min(currentPage * itemsPerPage, totalItems)}
+					</span>{" "}
+					of <span className="font-semibold text-foreground">{totalItems}</span>
+				</div>
+
+				<div className="flex items-center gap-2">
+					<span className="text-neutral text-xs">Rows</span>
+					<Select
+						items={TRANSACTION_PAGE_SIZE_OPTIONS.map((size) => ({
+							value: String(size),
+							label: String(size),
+						}))}
+						value={String(itemsPerPage)}
+						onValueChange={(val) => {
+							if (val) onPageSizeChange(Number(val));
+						}}
+					>
+						<SelectTrigger
+							size="sm"
+							aria-label="Rows per page"
+							className="h-8 w-18 bg-background text-xs tabular-nums"
+						>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent align="start">
+							<SelectGroup>
+								{TRANSACTION_PAGE_SIZE_OPTIONS.map((item) => (
+									<SelectItem
+										key={item}
+										value={String(item)}
+										className="text-xs tabular-nums"
+									>
+										{item}
+									</SelectItem>
+								))}
+							</SelectGroup>
+						</SelectContent>
+					</Select>
+				</div>
 			</div>
 
 			<ButtonGroup>

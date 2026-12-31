@@ -77,6 +77,7 @@ export default function TransactionPage() {
 		handleCategoryChange,
 		handleWalletChange,
 		handleTypeChange,
+		handlePageSizeChange,
 		resetFilters,
 		createTransaction,
 		updateTransaction,
@@ -163,6 +164,7 @@ export default function TransactionPage() {
 					totalPages={totalPages}
 					itemsPerPage={itemsPerPage}
 					onPageChange={setCurrentPage}
+					onPageSizeChange={handlePageSizeChange}
 				/>
 			</div>
 

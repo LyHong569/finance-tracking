@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 
 import { db } from "@/db";
 import { transactions, userSettings } from "@/db/schemas";
@@ -25,5 +25,8 @@ export const userSettingsRepository = {
 			.then((r) => r[0]),
 
 	countTransactions: (userId: string) =>
-		db.$count(transactions, eq(transactions.userId, userId)),
+		db.$count(
+			transactions,
+			and(eq(transactions.userId, userId), isNull(transactions.deletedAt)),
+		),
 };

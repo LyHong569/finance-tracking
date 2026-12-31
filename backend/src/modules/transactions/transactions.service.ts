@@ -72,13 +72,31 @@ export const transactionService = {
 		const current = await getById(userId, id);
 
 		const disallowed =
-			current.type === "transfer" ? input.categoryId : input.destinationAmount;
+			current.type === "transfer"
+				? input.categoryId
+				: (input.destinationAmount ?? input.destinationWalletId);
 		if (disallowed !== undefined) {
 			throw new AppError("TRANSACTION_FIELD_NOT_ALLOWED");
 		}
 
 		if (input.walletId && current.walletId !== input.walletId) {
 			await assertWalletMatches(userId, input.walletId);
+		}
+
+		if (
+			input.destinationWalletId &&
+			current.destinationWalletId !== input.destinationWalletId
+		) {
+			await assertWalletMatches(userId, input.destinationWalletId);
+		}
+
+		if (current.type === "transfer") {
+			const nextWalletId = input.walletId ?? current.walletId;
+			const nextDestinationWalletId =
+				input.destinationWalletId ?? current.destinationWalletId;
+			if (nextWalletId === nextDestinationWalletId) {
+				throw new AppError("INVALID_WALLET");
+			}
 		}
 
 		if (input.categoryId) {

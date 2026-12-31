@@ -13,7 +13,7 @@ import {
 
 import { toOffset } from "@/core/schemas/query";
 import { db } from "@/db";
-import { budgets, transactions } from "@/db/schemas";
+import { budgets, categories, transactions } from "@/db/schemas";
 
 import { addDaysIso, type RecurringBudgetPeriod } from "./budgets.period";
 import type { ListBudgetsQuery, UpdateBudgetInput } from "./budgets.schema";
@@ -105,12 +105,18 @@ export const budgetRepository = {
 				total: sql<string>`coalesce(sum(${transactions.baseAmount}), 0)::numeric(14,2)::text`,
 			})
 			.from(transactions)
+			.leftJoin(categories, eq(transactions.categoryId, categories.id))
 			.where(
 				and(
 					eq(transactions.userId, userId),
 					eq(transactions.type, "expense"),
 					isNull(transactions.deletedAt),
-					categoryId ? eq(transactions.categoryId, categoryId) : undefined,
+					categoryId
+						? or(
+								eq(transactions.categoryId, categoryId),
+								eq(categories.parentId, categoryId),
+							)
+						: undefined,
 					gte(transactions.createdAt, start),
 					lt(transactions.createdAt, endExclusive),
 				),
@@ -137,12 +143,18 @@ export const budgetRepository = {
 				total: sql<string>`coalesce(sum(${transactions.baseAmount}), 0)::numeric(14,2)::text`,
 			})
 			.from(transactions)
+			.leftJoin(categories, eq(transactions.categoryId, categories.id))
 			.where(
 				and(
 					eq(transactions.userId, userId),
 					eq(transactions.type, "expense"),
 					isNull(transactions.deletedAt),
-					categoryId ? eq(transactions.categoryId, categoryId) : undefined,
+					categoryId
+						? or(
+								eq(transactions.categoryId, categoryId),
+								eq(categories.parentId, categoryId),
+							)
+						: undefined,
 					gte(transactions.createdAt, start),
 					lt(transactions.createdAt, endExclusive),
 				),

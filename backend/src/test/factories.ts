@@ -8,6 +8,11 @@ type NewBudget = Partial<typeof budgets.$inferInsert>;
 
 let seq = 0;
 const unique = (prefix: string) => `${prefix} ${++seq}`;
+const first = <T>(rows: T[]): T => {
+	const row = rows[0];
+	if (!row) throw new Error("Expected inserted row");
+	return row;
+};
 
 export const createWallet = (userId: string, overrides: NewWallet = {}) =>
 	db
@@ -20,14 +25,14 @@ export const createWallet = (userId: string, overrides: NewWallet = {}) =>
 			...overrides,
 		})
 		.returning()
-		.then((r) => r[0]!);
+		.then(first);
 
 export const createCategory = (userId: string, overrides: NewCategory = {}) =>
 	db
 		.insert(categories)
 		.values({ userId, name: unique("Category"), type: "expense", ...overrides })
 		.returning()
-		.then((r) => r[0]!);
+		.then(first);
 
 export const createTransaction = (
 	userId: string,
@@ -50,7 +55,7 @@ export const createTransaction = (
 			...overrides,
 		})
 		.returning()
-		.then((r) => r[0]!);
+		.then(first);
 
 export const createBudget = (userId: string, overrides: NewBudget = {}) =>
 	db
@@ -64,4 +69,4 @@ export const createBudget = (userId: string, overrides: NewBudget = {}) =>
 			...overrides,
 		})
 		.returning()
-		.then((r) => r[0]!);
+		.then(first);

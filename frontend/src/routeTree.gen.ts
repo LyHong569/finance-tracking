@@ -14,6 +14,7 @@ import { Route as DashboardRouteImport } from './routes/_dashboard'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as DashboardIndexRouteImport } from './routes/_dashboard/index'
+import { Route as DashboardSplatRouteImport } from './routes/_dashboard/$'
 import { Route as DashboardBudgetsRouteImport } from './routes/_dashboard/budgets'
 import { Route as DashboardCategoriesRouteImport } from './routes/_dashboard/categories'
 import { Route as DashboardExchangeRatesRouteImport } from './routes/_dashboard/exchange-rates'
@@ -42,6 +43,11 @@ const AuthSignupRoute = AuthSignupRouteImport.update({
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardSplatRoute = DashboardSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardBudgetsRoute = DashboardBudgetsRouteImport.update({
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/': typeof DashboardIndexRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/$': typeof DashboardSplatRoute
   '/budgets': typeof DashboardBudgetsRoute
   '/categories': typeof DashboardCategoriesRoute
   '/exchange-rates': typeof DashboardExchangeRatesRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/': typeof DashboardIndexRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/$': typeof DashboardSplatRoute
   '/budgets': typeof DashboardBudgetsRoute
   '/categories': typeof DashboardCategoriesRoute
   '/exchange-rates': typeof DashboardExchangeRatesRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/_dashboard': typeof DashboardRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
+  '/_dashboard/$': typeof DashboardSplatRoute
   '/_dashboard/budgets': typeof DashboardBudgetsRoute
   '/_dashboard/categories': typeof DashboardCategoriesRoute
   '/_dashboard/exchange-rates': typeof DashboardExchangeRatesRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/signup'
+    | '/$'
     | '/budgets'
     | '/categories'
     | '/exchange-rates'
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/signup'
+    | '/$'
     | '/budgets'
     | '/categories'
     | '/exchange-rates'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/_dashboard'
     | '/_auth/login'
     | '/_auth/signup'
+    | '/_dashboard/$'
     | '/_dashboard/budgets'
     | '/_dashboard/categories'
     | '/_dashboard/exchange-rates'
@@ -189,6 +201,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/$': {
+      id: '/_dashboard/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof DashboardSplatRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/_dashboard/budgets': {
@@ -249,6 +268,7 @@ const AuthRouteChildren: AuthRouteChildren = {
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 interface DashboardRouteChildren {
+  DashboardSplatRoute: typeof DashboardSplatRoute
   DashboardBudgetsRoute: typeof DashboardBudgetsRoute
   DashboardCategoriesRoute: typeof DashboardCategoriesRoute
   DashboardExchangeRatesRoute: typeof DashboardExchangeRatesRoute
@@ -259,6 +279,7 @@ interface DashboardRouteChildren {
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardSplatRoute: DashboardSplatRoute,
   DashboardBudgetsRoute: DashboardBudgetsRoute,
   DashboardCategoriesRoute: DashboardCategoriesRoute,
   DashboardExchangeRatesRoute: DashboardExchangeRatesRoute,

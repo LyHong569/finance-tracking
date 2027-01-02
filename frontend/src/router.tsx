@@ -3,6 +3,8 @@ import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { ROUTES } from "@/configs/routes";
 import { setUnauthorizedHandler } from "@/lib/api";
 import { clearCachedSession } from "@/modules/auth/session";
+import ErrorPage from "@/pages/error-page";
+import NotFoundPage from "@/pages/not-found-page";
 
 import { routeTree } from "./routeTree.gen";
 
@@ -12,6 +14,8 @@ export function getRouter() {
 		scrollRestoration: true,
 		defaultPreload: "intent",
 		defaultPreloadStaleTime: 0,
+		defaultErrorComponent: ErrorPage,
+		defaultNotFoundComponent: () => <NotFoundPage />,
 	});
 
 	setUnauthorizedHandler(() => {

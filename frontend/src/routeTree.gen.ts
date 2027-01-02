@@ -12,10 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as DashboardRouteImport } from './routes/_dashboard'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
-<<<<<<< Updated upstream
-=======
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
->>>>>>> Stashed changes
 import { Route as DashboardIndexRouteImport } from './routes/_dashboard/index'
 import { Route as DashboardBudgetsRouteImport } from './routes/_dashboard/budgets'
 import { Route as DashboardCategoriesRouteImport } from './routes/_dashboard/categories'
@@ -37,14 +34,11 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRoute,
 } as any)
-<<<<<<< Updated upstream
-=======
 const AuthSignupRoute = AuthSignupRouteImport.update({
   id: '/signup',
   path: '/signup',
   getParentRoute: () => AuthRoute,
 } as any)
->>>>>>> Stashed changes
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -84,10 +78,7 @@ const DashboardWalletsRoute = DashboardWalletsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof DashboardIndexRoute
   '/login': typeof AuthLoginRoute
-<<<<<<< Updated upstream
-=======
   '/signup': typeof AuthSignupRoute
->>>>>>> Stashed changes
   '/budgets': typeof DashboardBudgetsRoute
   '/categories': typeof DashboardCategoriesRoute
   '/exchange-rates': typeof DashboardExchangeRatesRoute
@@ -98,10 +89,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof DashboardIndexRoute
   '/login': typeof AuthLoginRoute
-<<<<<<< Updated upstream
-=======
   '/signup': typeof AuthSignupRoute
->>>>>>> Stashed changes
   '/budgets': typeof DashboardBudgetsRoute
   '/categories': typeof DashboardCategoriesRoute
   '/exchange-rates': typeof DashboardExchangeRatesRoute
@@ -114,10 +102,7 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/_dashboard': typeof DashboardRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
-<<<<<<< Updated upstream
-=======
   '/_auth/signup': typeof AuthSignupRoute
->>>>>>> Stashed changes
   '/_dashboard/budgets': typeof DashboardBudgetsRoute
   '/_dashboard/categories': typeof DashboardCategoriesRoute
   '/_dashboard/exchange-rates': typeof DashboardExchangeRatesRoute
@@ -131,10 +116,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
-<<<<<<< Updated upstream
-=======
     | '/signup'
->>>>>>> Stashed changes
     | '/budgets'
     | '/categories'
     | '/exchange-rates'
@@ -145,10 +127,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
-<<<<<<< Updated upstream
-=======
     | '/signup'
->>>>>>> Stashed changes
     | '/budgets'
     | '/categories'
     | '/exchange-rates'
@@ -160,10 +139,7 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_dashboard'
     | '/_auth/login'
-<<<<<<< Updated upstream
-=======
     | '/_auth/signup'
->>>>>>> Stashed changes
     | '/_dashboard/budgets'
     | '/_dashboard/categories'
     | '/_dashboard/exchange-rates'
@@ -201,8 +177,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRoute
     }
-<<<<<<< Updated upstream
-=======
     '/_auth/signup': {
       id: '/_auth/signup'
       path: '/signup'
@@ -210,7 +184,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignupRouteImport
       parentRoute: typeof AuthRoute
     }
->>>>>>> Stashed changes
     '/_dashboard/': {
       id: '/_dashboard/'
       path: '/'
@@ -265,18 +238,12 @@ declare module '@tanstack/react-router' {
 
 interface AuthRouteChildren {
   AuthLoginRoute: typeof AuthLoginRoute
-<<<<<<< Updated upstream
-=======
   AuthSignupRoute: typeof AuthSignupRoute
->>>>>>> Stashed changes
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthLoginRoute: AuthLoginRoute,
-<<<<<<< Updated upstream
-=======
   AuthSignupRoute: AuthSignupRoute,
->>>>>>> Stashed changes
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

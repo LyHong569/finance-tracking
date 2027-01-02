@@ -9,8 +9,11 @@ import { useFieldContext } from "@/lib/form-context";
 
 export interface IPasswordInputFieldProps {
 	label: string;
+	name?: string;
 	placeholder?: string;
 	autoComplete?: string;
+	enterKeyHint?: React.HTMLAttributes<HTMLInputElement>["enterKeyHint"];
+	required?: boolean;
 	icon?: React.ComponentType<{ className?: string }> | null;
 	disabled?: boolean;
 	className?: string;
@@ -19,8 +22,11 @@ export interface IPasswordInputFieldProps {
 
 export const PasswordInputField: React.FC<IPasswordInputFieldProps> = ({
 	label,
+	name,
 	placeholder,
 	autoComplete = "current-password",
+	enterKeyHint,
+	required,
 	icon: Icon = IconLock,
 	disabled,
 	className,
@@ -42,8 +48,11 @@ export const PasswordInputField: React.FC<IPasswordInputFieldProps> = ({
 				)}
 				<Input
 					id={id}
+					name={name}
 					type={showPassword ? "text" : "password"}
 					autoComplete={autoComplete}
+					enterKeyHint={enterKeyHint}
+					required={required}
 					placeholder={placeholder}
 					disabled={disabled}
 					value={field.state.value ?? ""}

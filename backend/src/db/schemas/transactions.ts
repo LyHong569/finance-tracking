@@ -7,6 +7,7 @@ import {
 	pgEnum,
 	pgTable,
 	text,
+	timestamp,
 	uniqueIndex,
 	uuid,
 } from "drizzle-orm/pg-core";
@@ -43,6 +44,7 @@ export const transactions = pgTable(
 		categoryId: uuid("category_id").references(() => categories.id, {
 			onDelete: "restrict",
 		}),
+		date: timestamp("date", { withTimezone: true }).notNull().defaultNow(),
 		amount: numeric("amount", { precision: 14, scale: 2 }).notNull(),
 		currency: char("currency", { length: 3 })
 			.notNull()

@@ -40,4 +40,16 @@ describe("createTransactionSchema", () => {
 			}).success,
 		).toBe(false);
 	});
+
+	test("coerces ISO date strings into Date objects", () => {
+		const res = parse({
+			type: "expense",
+			categoryId: otherId,
+			date: "2026-03-15T12:00:00.000Z",
+		});
+
+		expect(res.success).toBe(true);
+		expect(res.data?.date).toBeInstanceOf(Date);
+		expect(res.data?.date?.toISOString()).toBe("2026-03-15T12:00:00.000Z");
+	});
 });

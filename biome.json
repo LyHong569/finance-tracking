@@ -48,7 +48,8 @@
 				"useSemanticElements": "off"
 			},
 			"style": {
-				"noNonNullAssertion": "warn"
+				"noNonNullAssertion": "warn",
+				"useImportType": "off"
 			},
 			"suspicious": {
 				"noDocumentCookie": "warn"

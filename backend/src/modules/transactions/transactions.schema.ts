@@ -9,6 +9,7 @@ const transactionBase = z.strictObject({
 	walletId: z.uuid(),
 	destinationWalletId: z.uuid().optional(),
 	categoryId: z.uuid().optional(),
+	date: z.coerce.date().optional(),
 	amount: decimal,
 	currency: z.enum(CURRENCY_CODES),
 	destinationAmount: decimal.optional(),
@@ -45,6 +46,7 @@ export const updateTransactionSchema = transactionBase
 		exchangeRate: true,
 		walletId: true,
 		destinationWalletId: true,
+		date: true,
 		note: true,
 	})
 	.partial();
@@ -56,7 +58,7 @@ export const listTransactionsQuerySchema = paginationSchema.extend({
 	from: z.coerce.date().optional(),
 	to: z.coerce.date().optional(),
 	search: z.string().trim().min(1).optional(),
-	sortBy: z.enum(["createdAt", "amount"]).default("createdAt"),
+	sortBy: z.enum(["date", "createdAt", "amount"]).default("date"),
 	sortOrder: z.enum(["asc", "desc"]).default("desc"),
 });
 

@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import { z } from "zod";
 
 import { TRANSACTION_TYPES } from "@/configs/data";
@@ -18,6 +19,7 @@ export const transactionFormSchema = z
 		destinationAmount: z
 			.number({ error: "Destination amount must be a number" })
 			.nullable(),
+		date: z.string().min(1, "Please select a date"),
 		note: z.string().max(500, "Note must be 500 characters or less"),
 	})
 	.superRefine((v, ctx) => {
@@ -59,6 +61,7 @@ export const DEFAULT_TRANSACTION_FORM_VALUES: TransactionFormInput = {
 	amount: null,
 	categoryId: null,
 	walletId: "",
+	date: dayjs().format("YYYY-MM-DD"),
 	destinationWalletId: null,
 	destinationAmount: null,
 	note: "",
@@ -76,6 +79,7 @@ export const useTransactionForm = ({
 	return useAppForm({
 		defaultValues: {
 			...DEFAULT_TRANSACTION_FORM_VALUES,
+			date: dayjs().format("YYYY-MM-DD"),
 			...defaultValues,
 		},
 		validators: {

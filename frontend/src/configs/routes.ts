@@ -4,6 +4,7 @@ export type AppRoute = FileRouteTypes["to"];
 
 export const ROUTES = {
 	LOGIN: "/login",
+	SIGNUP: "/signup",
 	OVERVIEW: "/",
 	TRANSACTIONS: "/transactions",
 	BUDGETS: "/budgets",

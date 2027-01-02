@@ -35,7 +35,7 @@ export const computeBudgetSpent = (
 
 	for (const tx of transactions) {
 		if (tx.type !== "expense") continue;
-		const txDate = dayjs(tx.createdAt).format("YYYY-MM-DD");
+		const txDate = dayjs(tx.date).format("YYYY-MM-DD");
 		if (txDate < window.startDate || txDate > window.endDate) continue;
 
 		if (budget.categoryId) {

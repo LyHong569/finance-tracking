@@ -23,6 +23,7 @@ import type {
 type NewTransaction = Omit<typeof transactions.$inferInsert, "baseAmount">;
 
 const sortColumns = {
+	date: transactions.date,
 	createdAt: transactions.createdAt,
 	amount: transactions.baseAmount,
 };
@@ -45,8 +46,8 @@ const buildFilters = (userId: string, q: ListTransactionsQuery) =>
 				)
 			: undefined,
 		q.categoryId ? eq(transactions.categoryId, q.categoryId) : undefined,
-		q.from ? gte(transactions.createdAt, q.from) : undefined,
-		q.to ? lte(transactions.createdAt, q.to) : undefined,
+		q.from ? gte(transactions.date, q.from) : undefined,
+		q.to ? lte(transactions.date, q.to) : undefined,
 		q.search
 			? or(
 					ilike(transactions.note, `%${q.search}%`),

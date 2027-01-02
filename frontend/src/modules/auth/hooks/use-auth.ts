@@ -47,6 +47,46 @@ export const useAuth = () => {
 		[router, sessionQuery],
 	);
 
+	const handleSignup = useCallback(
+		async (
+			input: { name: string; email: string; password: string },
+			redirectTo?: string,
+		) => {
+			const trimmedName = input.name.trim();
+			const [firstName, ...rest] = trimmedName.split(/\s+/);
+			const lastName = rest.length > 0 ? rest.join(" ") : undefined;
+
+			const { error } = await authClient.signUp.email({
+				name: trimmedName,
+				email: input.email,
+				password: input.password,
+				firstName,
+				...(lastName ? { lastName } : {}),
+			});
+
+			if (error) {
+				const message = error.message || "Failed to create account";
+				toast.error(message);
+				return { ok: false as const, error: message };
+			}
+
+			invalidateSessionCache();
+			await getSession(true);
+			await sessionQuery.refetch();
+
+			toast.success("Account created");
+
+			if (isSafeRedirect(redirectTo)) {
+				await router.history.push(redirectTo);
+			} else {
+				await router.navigate({ to: ROUTES.OVERVIEW });
+			}
+
+			return { ok: true as const };
+		},
+		[router, sessionQuery],
+	);
+
 	const handleLogout = useCallback(async () => {
 		try {
 			await authClient.signOut();
@@ -68,6 +108,7 @@ export const useAuth = () => {
 		isPending: sessionQuery.isPending,
 		isAuthenticated: Boolean(sessionQuery.data?.session),
 		handleSignin,
+		handleSignup,
 		handleLogout,
 		refetchSession,
 	};

@@ -185,7 +185,8 @@ export const useTransaction = (options: Props = {}) => {
 				walletType: destinationWallet
 					? `→ ${destinationWallet.name}`
 					: (wallet?.type ?? tx.currency),
-				date: dayjs(tx.createdAt).format("MMM DD, YYYY"),
+				date: dayjs(tx.date).format("MMM DD, YYYY"),
+				rawDate: dayjs(tx.date).format("YYYY-MM-DD"),
 				amount: Number(tx.amount),
 				destinationAmount:
 					tx.destinationAmount !== null ? Number(tx.destinationAmount) : null,
@@ -240,6 +241,7 @@ export const useTransaction = (options: Props = {}) => {
 			}
 
 			try {
+				const date = `${values.date}T12:00:00.000Z`;
 				const body: CreateTransactionPayload =
 					values.type === "transfer"
 						? {
@@ -249,6 +251,7 @@ export const useTransaction = (options: Props = {}) => {
 								amount: String(values.amount),
 								destinationAmount: String(values.destinationAmount),
 								currency: wallet.currency,
+								date,
 								...(values.note ? { note: values.note } : {}),
 							}
 						: {
@@ -257,6 +260,7 @@ export const useTransaction = (options: Props = {}) => {
 								categoryId: values.categoryId,
 								amount: String(values.amount),
 								currency: wallet.currency,
+								date,
 								...(values.note ? { note: values.note } : {}),
 							};
 
@@ -275,6 +279,7 @@ export const useTransaction = (options: Props = {}) => {
 	const updateTransaction = useCallback(
 		async (id: string, values: TransactionFormOutput) => {
 			try {
+				const date = `${values.date}T12:00:00.000Z`;
 				const body: UpdateTransactionPayload =
 					values.type === "transfer"
 						? {
@@ -286,12 +291,14 @@ export const useTransaction = (options: Props = {}) => {
 								...(values.destinationAmount !== null
 									? { destinationAmount: String(values.destinationAmount) }
 									: {}),
+								date,
 								note: values.note,
 							}
 						: {
 								walletId: values.walletId,
 								...(values.categoryId ? { categoryId: values.categoryId } : {}),
 								amount: String(values.amount),
+								date,
 								note: values.note,
 							};
 

@@ -8,9 +8,13 @@ import { useFieldContext } from "@/lib/form-context";
 
 export interface ITextFieldProps {
 	label: string;
+	name?: string;
 	placeholder?: string;
 	type?: React.HTMLInputTypeAttribute;
 	autoComplete?: string;
+	spellCheck?: boolean;
+	enterKeyHint?: React.HTMLAttributes<HTMLInputElement>["enterKeyHint"];
+	required?: boolean;
 	icon?: React.ComponentType<{ className?: string }>;
 	disabled?: boolean;
 	className?: string;
@@ -19,9 +23,13 @@ export interface ITextFieldProps {
 
 export const TextField: React.FC<ITextFieldProps> = ({
 	label,
+	name,
 	placeholder,
 	type = "text",
 	autoComplete,
+	spellCheck,
+	enterKeyHint,
+	required,
 	icon: Icon,
 	disabled,
 	className,
@@ -42,8 +50,12 @@ export const TextField: React.FC<ITextFieldProps> = ({
 				)}
 				<Input
 					id={id}
+					name={name}
 					type={type}
 					autoComplete={autoComplete}
+					spellCheck={spellCheck}
+					enterKeyHint={enterKeyHint}
+					required={required}
 					placeholder={placeholder}
 					disabled={disabled}
 					value={field.state.value ?? ""}

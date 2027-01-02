@@ -32,6 +32,7 @@ export interface ITransactionItem {
 	destinationWalletId: string | null;
 	walletType: string;
 	date: string;
+	rawDate: string;
 	amount: number;
 	destinationAmount: number | null;
 	baseAmount: number;
@@ -50,6 +51,7 @@ export interface IApiTransaction {
 	destinationWalletId: string | null;
 	categoryId: string | null;
 	amount: string;
+	date: string;
 	currency: TCurrencyCode;
 	destinationAmount: string | null;
 	exchangeRate: string;

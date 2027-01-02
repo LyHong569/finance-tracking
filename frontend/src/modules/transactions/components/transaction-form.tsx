@@ -1,12 +1,11 @@
 import { IconNotes, IconWallet } from "@tabler/icons-react";
 import { cn } from "cn";
 import type React from "react";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormField } from "@/components/molecules/form/form-field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
 	Select,
 	SelectContent,
@@ -14,7 +13,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { CURRENCY_CODES } from "@/configs/data";
 import type { IApiExchangeRate } from "@/modules/exchange-rate/interface";
 import {
 	type TransactionFormInput,
@@ -26,7 +24,7 @@ import type {
 	WalletOption,
 } from "@/modules/transactions/interface";
 import type { TCurrencyCode } from "@/types/interface";
-import { getCurrencySymbol, resolveLatestRate } from "@/utils/exchange-rate";
+import { resolveLatestRate } from "@/utils/exchange-rate";
 import { formatCurrencyAmount } from "@/utils/format-currency-amount";
 
 const TRANSACTION_FORM_TYPE_OPTIONS = [
@@ -58,8 +56,6 @@ export const TransactionForm: React.FC<Props> = ({
 	onSubmit,
 	onCancel,
 }) => {
-	const amountId = useId();
-	const destinationAmountId = useId();
 	const [inputCurrencyOverride, setInputCurrencyOverride] =
 		useState<TCurrencyCode | null>(null);
 	const lockedCurrency = isEditing
@@ -279,10 +275,8 @@ export const TransactionForm: React.FC<Props> = ({
 								: 1;
 
 						return (
-							<form.Field name="amount">
+							<form.AppField name="amount">
 								{(field) => {
-									const error = field.state.meta.errors[0];
-									const hasError = Boolean(error);
 									const numericAmount = field.state.value ?? 0;
 									const convertedWalletAmount =
 										isConvertingToWallet &&
@@ -298,120 +292,75 @@ export const TransactionForm: React.FC<Props> = ({
 											? numericAmount * toBaseRate
 											: null;
 
+									const helperText =
+										isConvertingToWallet && selectedWallet ? (
+											toWalletRate === null ? (
+												<p className="pt-0.5 text-destructive text-xs">
+													No exchange rate configured for {activeCurrency} →{" "}
+													{walletCurrency}.
+												</p>
+											) : convertedWalletAmount !== null ? (
+												<p className="pt-0.5 text-neutral text-xs tabular-nums">
+													Will record{" "}
+													<span className="font-medium text-foreground">
+														{formatCurrencyAmount(
+															convertedWalletAmount,
+															walletCurrency,
+														)}
+													</span>{" "}
+													in {selectedWallet.name}
+												</p>
+											) : (
+												<p className="pt-0.5 text-neutral text-xs">
+													Auto-converts to {walletCurrency} for{" "}
+													{selectedWallet.name}
+												</p>
+											)
+										) : baseEquivalentAmount !== null ? (
+											<p className="pt-0.5 text-neutral text-xs tabular-nums">
+												≈{" "}
+												{formatCurrencyAmount(
+													baseEquivalentAmount,
+													baseCurrency,
+												)}
+											</p>
+										) : null;
+
 									return (
-										<FormField
+										<field.NumberCurrencyField
 											label={
 												selectedType === "transfer" ? "Amount Sent" : "Amount"
 											}
-											htmlFor={amountId}
-											error={error}
-										>
-											<div className="relative">
-												<span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 font-semibold text-base text-neutral">
-													{getCurrencySymbol(activeCurrency)}
-												</span>
-												<Input
-													id={amountId}
-													type="number"
-													step="any"
-													min="0"
-													placeholder={activeCurrency === "KHR" ? "0" : "0.00"}
-													value={field.state.value ?? ""}
-													onChange={(e) => {
-														const val = e.target.value;
-														const nextAmount =
-															val === "" ? null : Number.parseFloat(val) || 0;
-														field.handleChange(nextAmount);
-														if (selectedType === "transfer") {
-															syncDestinationAmount(
-																nextAmount,
-																selectedWalletId,
-																destinationWalletId,
-																inputCurrencyOverride,
-															);
-														}
-													}}
-													onBlur={field.handleBlur}
-													aria-invalid={hasError}
-													className={cn(
-														"h-11 bg-background pr-24 pl-9 font-semibold text-foreground text-lg tabular-nums focus:ring-1 focus:ring-primary",
-														hasError &&
-															"border-destructive focus:ring-destructive",
-													)}
-												/>
-												<div className="absolute inset-y-0 right-1.5 flex items-center">
-													<div className="inline-flex rounded-md border border-border bg-card p-0.5">
-														{CURRENCY_CODES.map((code) => {
-															const isActive = activeCurrency === code;
-															return (
-																<button
-																	key={code}
-																	type="button"
-																	disabled={isEditing}
-																	onClick={() => {
-																		const nextOverride =
-																			code === walletCurrency ? null : code;
-																		setInputCurrencyOverride(nextOverride);
-																		if (selectedType === "transfer") {
-																			syncDestinationAmount(
-																				field.state.value,
-																				selectedWalletId,
-																				destinationWalletId,
-																				nextOverride,
-																			);
-																		}
-																	}}
-																	className={cn(
-																		"rounded px-2 py-1 font-medium text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-																		isActive
-																			? "bg-primary text-white shadow-xs"
-																			: "hover:text-foreground",
-																	)}
-																>
-																	{code}
-																</button>
-															);
-														})}
-													</div>
-												</div>
-											</div>
-
-											{isConvertingToWallet && selectedWallet ? (
-												toWalletRate === null ? (
-													<p className="pt-0.5 text-destructive text-xs">
-														No exchange rate configured for {activeCurrency} →{" "}
-														{walletCurrency}.
-													</p>
-												) : convertedWalletAmount !== null ? (
-													<p className="pt-0.5 text-neutral text-xs tabular-nums">
-														Will record{" "}
-														<span className="font-medium text-foreground">
-															{formatCurrencyAmount(
-																convertedWalletAmount,
-																walletCurrency,
-															)}
-														</span>{" "}
-														in {selectedWallet.name}
-													</p>
-												) : (
-													<p className="pt-0.5 text-neutral text-xs">
-														Auto-converts to {walletCurrency} for{" "}
-														{selectedWallet.name}
-													</p>
-												)
-											) : baseEquivalentAmount !== null ? (
-												<p className="pt-0.5 text-neutral text-xs tabular-nums">
-													≈{" "}
-													{formatCurrencyAmount(
-														baseEquivalentAmount,
-														baseCurrency,
-													)}
-												</p>
-											) : null}
-										</FormField>
+											currencyCode={activeCurrency}
+											currencyOptionDisabled={isEditing}
+											onCurrencyChange={(code) => {
+												const nextOverride =
+													code === walletCurrency ? null : code;
+												setInputCurrencyOverride(nextOverride);
+												if (selectedType === "transfer") {
+													syncDestinationAmount(
+														field.state.value,
+														selectedWalletId,
+														destinationWalletId,
+														nextOverride,
+													);
+												}
+											}}
+											onValueChange={(nextAmount) => {
+												if (selectedType === "transfer") {
+													syncDestinationAmount(
+														nextAmount,
+														selectedWalletId,
+														destinationWalletId,
+														inputCurrencyOverride,
+													);
+												}
+											}}
+											helperText={helperText}
+										/>
 									);
 								}}
-							</form.Field>
+							</form.AppField>
 						);
 					}}
 				</form.Subscribe>
@@ -498,50 +447,13 @@ export const TransactionForm: React.FC<Props> = ({
 									</form.Field>
 
 									{Boolean(fromWallet && destWallet) && !isSameCurrency && (
-										<form.Field name="destinationAmount">
-											{(field) => {
-												const error = field.state.meta.errors[0];
-												const hasError = Boolean(error);
-												return (
-													<FormField
-														label="Amount Received"
-														htmlFor={destinationAmountId}
-														error={error}
-													>
-														<div className="relative">
-															<span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 font-semibold text-base text-neutral">
-																{getCurrencySymbol(destCurrency)}
-															</span>
-															<Input
-																id={destinationAmountId}
-																type="number"
-																step="any"
-																min="0"
-																placeholder={
-																	destCurrency === "KHR" ? "0" : "0.00"
-																}
-																value={field.state.value ?? ""}
-																onChange={(e) => {
-																	const val = e.target.value;
-																	field.handleChange(
-																		val === ""
-																			? null
-																			: Number.parseFloat(val) || 0,
-																	);
-																}}
-																onBlur={field.handleBlur}
-																aria-invalid={hasError}
-																className={cn(
-																	"h-11 bg-background pr-14 pl-9 font-semibold text-foreground text-lg tabular-nums focus:ring-1 focus:ring-primary",
-																	hasError &&
-																		"border-destructive focus:ring-destructive",
-																)}
-															/>
-															<span className="pointer-events-none absolute inset-y-0 right-3 flex items-center font-medium text-neutral text-xs">
-																{destCurrency}
-															</span>
-														</div>
-														{crossRate !== null && fromWallet && destWallet && (
+										<form.AppField name="destinationAmount">
+											{(field) => (
+												<field.NumberCurrencyField
+													label="Amount Received"
+													currencyCode={destCurrency}
+													helperText={
+														crossRate !== null && fromWallet && destWallet ? (
 															<p className="pt-0.5 text-neutral text-xs tabular-nums">
 																Auto-filled from latest rate (1{" "}
 																{fromWallet.currency} ={" "}
@@ -551,11 +463,11 @@ export const TransactionForm: React.FC<Props> = ({
 																)}
 																) — editable
 															</p>
-														)}
-													</FormField>
-												);
-											}}
-										</form.Field>
+														) : null
+													}
+												/>
+											)}
+										</form.AppField>
 									)}
 								</>
 							);
@@ -610,6 +522,16 @@ export const TransactionForm: React.FC<Props> = ({
 						);
 					}}
 				</form.Subscribe>
+
+				<form.AppField name="date">
+					{(field) => (
+						<field.DateField
+							label="Date"
+							placeholder="Select transaction date"
+							disableFuture
+						/>
+					)}
+				</form.AppField>
 
 				<form.AppField name="note">
 					{(field) => (

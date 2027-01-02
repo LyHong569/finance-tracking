@@ -14,6 +14,7 @@ export interface CreateTransactionPayload {
 	destinationWalletId?: string | null;
 	categoryId?: string | null;
 	amount: string;
+	date?: string;
 	currency: TCurrencyCode;
 	destinationAmount?: string | null;
 	exchangeRate?: string;
@@ -25,6 +26,7 @@ export interface UpdateTransactionPayload {
 	destinationWalletId?: string;
 	categoryId?: string;
 	amount?: string;
+	date?: string;
 	destinationAmount?: string;
 	exchangeRate?: string;
 	note?: string;

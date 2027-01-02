@@ -117,8 +117,8 @@ export const budgetRepository = {
 								eq(categories.parentId, categoryId),
 							)
 						: undefined,
-					gte(transactions.createdAt, start),
-					lt(transactions.createdAt, endExclusive),
+					gte(transactions.date, start),
+					lt(transactions.date, endExclusive),
 				),
 			);
 
@@ -135,7 +135,7 @@ export const budgetRepository = {
 		const unit = DATE_TRUNC_UNIT[period];
 		const start = new Date(`${startDate}T00:00:00.000Z`);
 		const endExclusive = new Date(`${addDaysIso(endDate, 1)}T00:00:00.000Z`);
-		const bucket = sql<string>`date_trunc(${sql.raw(`'${unit}'`)}, ${transactions.createdAt} AT TIME ZONE 'UTC')::date::text`;
+		const bucket = sql<string>`date_trunc(${sql.raw(`'${unit}'`)}, ${transactions.date} AT TIME ZONE 'UTC')::date::text`;
 
 		const rows = await db
 			.select({
@@ -155,8 +155,8 @@ export const budgetRepository = {
 								eq(categories.parentId, categoryId),
 							)
 						: undefined,
-					gte(transactions.createdAt, start),
-					lt(transactions.createdAt, endExclusive),
+					gte(transactions.date, start),
+					lt(transactions.date, endExclusive),
 				),
 			)
 			.groupBy(bucket);

@@ -15,6 +15,13 @@
       "when": 1798596011864,
       "tag": "0001_fuzzy_gertrude_yorkes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798817255990,
+      "tag": "0002_tan_zaladane",
+      "breakpoints": true
     }
   ]
 }

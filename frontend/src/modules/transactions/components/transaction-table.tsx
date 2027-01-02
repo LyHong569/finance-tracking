@@ -58,7 +58,7 @@ export const TransactionTable: React.FC<Props> = ({
 				<TableRow>
 					<TableHead className="w-45">Category</TableHead>
 					<TableHead className="w-40">Wallet</TableHead>
-					<TableHead className="w-45">Date & Time</TableHead>
+					<TableHead className="w-45">Date</TableHead>
 					<TableHead className="min-w-55">Note & Details</TableHead>
 					<TableHead className="w-37.5 text-right">Amount</TableHead>
 					<TableHead className="w-15" />

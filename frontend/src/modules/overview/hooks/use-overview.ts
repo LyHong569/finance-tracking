@@ -130,7 +130,7 @@ export const useOverview = () => {
 
 		for (const tx of transactions) {
 			if (tx.type === "transfer") continue;
-			const monthKey = dayjs(tx.createdAt).format("YYYY-MM");
+			const monthKey = dayjs(tx.date).format("YYYY-MM");
 			const baseAmt = Number(tx.baseAmount);
 
 			if (monthKey === thisMonth) {
@@ -257,7 +257,7 @@ export const useOverview = () => {
 				return {
 					id: tx.id,
 					title: titleParts.join(" · "),
-					subtitle: `${wallet?.name ?? "Wallet"} · ${dayjs(tx.createdAt).format("MMM DD, YYYY")}`,
+					subtitle: `${wallet?.name ?? "Wallet"} · ${dayjs(tx.date).format("MMM DD, YYYY")}`,
 					amount: `${sign}${formatCurrencyAmount(amt, tx.currency)}`,
 					exchangeAmount:
 						tx.currency !== baseCurrency
@@ -286,7 +286,7 @@ export const useOverview = () => {
 			const bucketMap = new Map(buckets.map((b) => [b.key, b.point]));
 			for (const tx of transactions) {
 				if (tx.type === "transfer") continue;
-				const p = bucketMap.get(dayjs(tx.createdAt).format("YYYY-MM"));
+				const p = bucketMap.get(dayjs(tx.date).format("YYYY-MM"));
 				if (!p) continue;
 				const amt = Number(tx.baseAmount);
 				if (tx.type === "income") p.income += amt;
@@ -321,7 +321,7 @@ export const useOverview = () => {
 			}
 			for (const tx of transactions) {
 				if (tx.type === "transfer") continue;
-				const d = dayjs(tx.createdAt);
+				const d = dayjs(tx.date);
 				const bucket = buckets.find(
 					(b) => !d.isBefore(b.start) && !d.isAfter(b.end),
 				);

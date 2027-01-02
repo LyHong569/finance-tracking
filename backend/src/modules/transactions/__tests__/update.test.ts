@@ -60,6 +60,16 @@ describe("PATCH /api/transactions/:id", () => {
 		});
 	});
 
+	test("updates the transaction date", async () => {
+		const trx = await createTransaction(user.userId, walletId, categoryId);
+		const pastDate = "2025-10-05T12:00:00.000Z";
+
+		const res = await patch(trx.id, { date: pastDate });
+
+		expect(res.status).toBe(200);
+		expect((await res.json()).data.date).toBe(pastDate);
+	});
+
 	test("rejects destinationAmount on a non-transfer", async () => {
 		const trx = await createTransaction(user.userId, walletId, categoryId);
 

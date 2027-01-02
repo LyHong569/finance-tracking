@@ -39,6 +39,26 @@ describe("POST /api/transactions", () => {
 		expect(data.no).toStartWith("TRX-");
 	});
 
+	test("creates a transaction with a past date", async () => {
+		const wallet = await createWallet(user.userId);
+		const category = await createCategory(user.userId);
+		const pastDate = "2025-11-10T12:00:00.000Z";
+
+		const res = await post({
+			type: "expense",
+			walletId: wallet.id,
+			categoryId: category.id,
+			amount: 25,
+			currency: "USD",
+			exchangeRate: 1,
+			date: pastDate,
+		});
+
+		expect(res.status).toBe(201);
+		const { data } = await res.json();
+		expect(data.date).toBe(pastDate);
+	});
+
 	test("creates a transfer between two owned wallets", async () => {
 		const from = await createWallet(user.userId);
 		const to = await createWallet(user.userId, { currency: "KHR" });

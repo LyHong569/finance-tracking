@@ -8,8 +8,19 @@ import { useAuthLoginForm } from "@/modules/auth/hooks/use-auth-login-form";
 
 export default function LoginPage() {
 	const { redirect } = useSearch({ from: "/_auth/login" });
-	const { handleSignin } = useAuth();
+	const { handleSignin, handleGoogleSignin } = useAuth();
 	const [authError, setAuthError] = useState<string | null>(null);
+	const [isGooglePending, setIsGooglePending] = useState(false);
+
+	const onGoogleSignin = async () => {
+		setAuthError(null);
+		setIsGooglePending(true);
+		const result = await handleGoogleSignin(redirect);
+		if (!result.ok) {
+			setAuthError(result.error);
+			setIsGooglePending(false);
+		}
+	};
 
 	const form = useAuthLoginForm({
 		onSubmit: async (values) => {
@@ -91,11 +102,11 @@ export default function LoginPage() {
 					<Button
 						type="button"
 						variant="outline"
-						disabled
-						title="Google sign-in is not configured on the backend yet"
+						disabled={isGooglePending}
+						onClick={onGoogleSignin}
 					>
 						<IconUserCircle />
-						Google
+						{isGooglePending ? "Redirecting to Google..." : "Google"}
 					</Button>
 				</form>
 			</div>

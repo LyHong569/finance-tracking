@@ -9,5 +9,7 @@ export const env = z
 		NODE_ENV: z
 			.enum(["development", "production", "test"])
 			.default("development"),
+		GOOGLE_CLIENT_ID: z.string(),
+		GOOGLE_CLIENT_SECRET: z.string(),
 	})
 	.parse(process.env);

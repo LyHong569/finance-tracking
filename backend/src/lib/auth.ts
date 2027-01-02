@@ -21,6 +21,16 @@ export const auth = betterAuth({
 			dateOfBirth: { type: "string", required: false },
 		},
 	},
+	socialProviders: {
+		google: {
+			clientId: env.GOOGLE_CLIENT_ID,
+			clientSecret: env.GOOGLE_CLIENT_SECRET,
+			mapProfileToUser: (profile) => ({
+				firstName: profile.given_name,
+				lastName: profile.family_name,
+			}),
+		},
+	},
 	plugins: [openAPI()],
 });
 

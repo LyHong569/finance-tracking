@@ -47,6 +47,25 @@ export const useAuth = () => {
 		[router, sessionQuery],
 	);
 
+	const handleGoogleSignin = useCallback(async (redirectTo?: string) => {
+		const targetPath = isSafeRedirect(redirectTo)
+			? redirectTo
+			: ROUTES.OVERVIEW;
+		const { error } = await authClient.signIn.social({
+			provider: "google",
+			callbackURL: `${window.location.origin}${targetPath}`,
+			errorCallbackURL: `${window.location.origin}${ROUTES.LOGIN}`,
+		});
+
+		if (error) {
+			const message = error.message || "Failed to sign in with Google";
+			toast.error(message);
+			return { ok: false as const, error: message };
+		}
+
+		return { ok: true as const };
+	}, []);
+
 	const handleSignup = useCallback(
 		async (
 			input: { name: string; email: string; password: string },
@@ -109,6 +128,7 @@ export const useAuth = () => {
 		isAuthenticated: Boolean(sessionQuery.data?.session),
 		handleSignin,
 		handleSignup,
+		handleGoogleSignin,
 		handleLogout,
 		refetchSession,
 	};
